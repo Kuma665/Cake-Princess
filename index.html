@@ -51,7 +51,7 @@ const TX={
  bln:['aus','wenig','brutal'],gfxN:['Niedrig','Mittel','Hoch'],fehler:(m,l)=>'Fehler: '+m+(l?' (Zeile '+l+')':''),grafikFehler:m=>'Grafik: '+m,noGL:'3D-Grafik (WebGL) kann nicht gestartet werden.<br><br>Bitte Browser neu starten. Hilft das nicht: PC neu starten (z. B. nach einem Grafiktreiber-Update), Grafiktreiber aktualisieren oder einen anderen Browser probieren.',helpClose:'Schließen',helpEnter:'Enter / Rücktaste',helpX:'„Schließen“',helpScroll:'Blättern',helpStick:'Stick',helpArrows:'Pfeiltasten',helpKb:'Tastatur',helpTouch:'Touch',helpSteuerung:'Steuerung',creditsTitel:'Credits',
  dreh:'Bitte Handy quer drehen',vollbild:'Vollbild',blutK:v=>'Blut: '+v,
  pauseHint:'{a} Wählen · {b} Weiterspielen',einstHint:'{a} OK · {b} Zurück',
- helpRows:['Laufen','Angreifen (halten = weiter)','Aufheben · Ablegen · Essen (halten)','Ausweichrolle (Ausdauer)','Fähigkeit 1 · Zauberhut-Form','Blocken (früh = Parade)','Anvisieren (halten)','Ziel wechseln','Pause',"Springen",'Fähigkeit 2','Ultimate (wenn voll)'],
+ helpRows:['Laufen','Angreifen (halten = weiter)','Aufheben · Ablegen · Essen (halten)',"",'Fähigkeit 1 · Zauberhut-Form','Blocken (früh = Parade)','Anvisieren (halten)','Ziel wechseln','Pause',"Springen",'Fähigkeit 2','Ultimate (wenn voll)'],
  helpL:[['Ziel und Posten','Rette deine Prinzessin aus dem Gegner-Kerker auf deinen Thron und füttere die gegnerische mit Kuchen (dick = langsamer Träger). 5 Posten: zusammen schneller erobert; dort heilen und Holz/Erz abgeben.'],['Kuchen','Wachsen an hellen Tellern nach. {b} halten = essen (heilt 40 %), kurz tippen = ablegen. Die Prinzessin verliert alle 14 s einen Kuchen.']],
  helpR:[['Klassen und Hüte','Hut in der Burg aufheben ({b}), auch gefallene Hüte. Arbeiter: repariert das Tor, stellt Fallen, sammelt Holz und Erz; schlägt er auf ein Hut-Gebäude (6 Holz, 3 Erz), wird die Klasse fürs ganze Team stärker.'],['Zauberhut','Lila Sockel in jeder Burg. Innerhalb von 3 s mit {y} Kraft wählen: Ninja, Pirat oder Riese. Jede Form hat eigene Fähigkeiten.'],['Kampf','Jede Klasse hat 2 Fähigkeiten (Kreis = lädt) und eine Ultimate, die durch Treffer voll wird. Blocken kostet Ausdauer; kurz vor dem Treffer = Parade, der Gegner taumelt. Feuer + Eis = Dampf, Gefrorene zerspringen.']],
  credits:'Schrift: Baloo 2 (Ek Type, SIL Open Font License, Google Fonts)<br>3D: three.js (MIT-Lizenz)<br>Musik: „Playful Medieval War“ von vifotofreesounds (Pixabay, pixabay.com/music/folk-playful-medieval-war-486717)<br>Soundeffekte: im Spiel selbst erzeugt'};
@@ -108,10 +108,10 @@ if(q.blk&&ml<2&&(ux*q.fx+uy*q.fy)<-.3){
  blockFx(q);q.en-=(q.cls==0?5:9)+dmg*.5;q.enT=.8;if(q.en<=0){q.en=0;q.blk=false;q.stun=Math.max(q.stun||0,.8);sfx('die');fx(q.x,q.y,40,12,3,160,120)}else{dmg*=q.cls==0?.15:.35;kb*=.4;st=0}}
 if(q.wu>0){if(q.wk=='a'&&st>0){q.wu=0;q.ch=0}else st=0} // Ausholen: Grundangriff wird unterbrochen, Fähigkeiten haben Rüstung
 q.hp-=dmg;cpHit(q,dmg,ux,uy,by,ml==3);if(q.inv>0&&ml!=3)q.inv=0;if(by!=null)q.lh=by;if(A&&A.team!=q.team&&ml!=3)A.ul=Math.min(1,(A.ul||0)+dmg/ULN);
-if(ml!=3&&q.src=='t'&&cpS.vib&&navigator.vibrate)navigator.vibrate(40);if(kb){const kw=KBW[q.cls]||1;q.kx=ux*kb*kw;q.ky=uy*kb*kw}q.stun=Math.max(q.stun||0,st);if(ml!=3){sfx('hit');fx(q.x,q.y,26,7,0,150,90);bloodFx(q,dmg/10,ux,uy);rumble(q,140,.7,.4);if(A)rumble(A,70,.2,.5)}
+if(ml!=3&&q.src=='t'&&cpS.vib&&navigator.vibrate)navigator.vibrate(40);if(kb){const kw=KBW[q.cls]||1;q.kx=ux*kb*kw;q.ky=uy*kb*kw}if(st>0){const sb=q.sb||0;st=sb>.8?0:Math.min(st,.8-sb+.1);q.sb=sb+st}q.stun=Math.max(q.stun||0,st);if(ml!=3){sfx('hit');fx(q.x,q.y,26,7,0,150,90);bloodFx(q,dmg/10,ux,uy);rumble(q,140,.7,.4);if(A)rumble(A,70,.2,.5)}
  if(q.hp<=0){q.dead=3;sfx('die');bloodFx(q,3,ux,uy,1);if(q.carry){q.carry.by=null;q.carry=null}if(q.it){q.it.by=null;q.it.x=q.x;q.it.y=q.y;q.it.z=0;q.it.vz=0;q.it=null}q.cake=false}}
 function boom(s){const BR=s.br||(s.big?115:52);fx(s.x,s.y,20,s.big?22:10,4,s.big?320:200,140);pulses.push({x:s.x,y:s.y,life:.35,max:.35,r:BR,col:s.ice?0x7ad8ff:s.bm?0xffc040:0xff7a1a});shake=Math.max(shake,s.big?12:6);
- for(const q of players){if(q.team==s.t||q.dead>0||q.dash>0)continue;const d=Math.hypot(q.x-s.x,q.y-s.y);if(d<BR){hurt(q,s.dm||(s.big?20:10),(q.x-s.x)/(d||1),(q.y-s.y)/(d||1),s.big?280:200,s.ice==2?0:.4,s.o);cpSt(q,s,s.o)}}
+ for(const q of players){if(q.team==s.t||q.dead>0||q.dash>0)continue;const d=Math.hypot(q.x-s.x,q.y-s.y);if(d<BR){hurt(q,s.dm||(s.big?20:10),(q.x-s.x)/(d||1),(q.y-s.y)/(d||1),s.big?280:200,s.ice==2?0:s.big?.4:.18,s.o);cpSt(q,s,s.o)}}
  if(s.gd)cpAoe(s.x,s.y,BR,0,0,0,s.o,s.t,{gd:s.gd})}
 function fixG(G,amt){if(G.hp<=0){if(RES[G.t].w<3)return;RES[G.t].w-=3;sfx('pick')}G.hp=Math.min(GHP,Math.max(0,G.hp)+amt*3);if(G.hp>0)G.down=0}
 function gateHit(p,rng,dmg){for(const G of GATE){if(G.t==p.team||G.hp<=0)continue;const r=G.r,gx=Math.max(r[0],Math.min(r[1],p.x))-p.x,gy=Math.max(r[2],Math.min(r[3],p.y))-p.y;if(Math.hypot(gx,gy)<rng){G.hp-=dmg;sfx('hit');gchip(G,p.x,p.y,G.hp<=0);if(G.hp<=0){G.down=30;sfx('die')}}}}
@@ -178,7 +178,7 @@ function cpDropC(q){if(q.hp>0&&q.carry){q.carry.by=null;q.carry.x=q.x;q.carry.y=
 // Klassen-Ausstattung: a Grundangriff, s1 Fähigkeit 1 (△), s2 Fähigkeit 2 (R2), u Ultimate (R3)
 // Felder: cd Abklingzeit (Zahl oder Funktion), wu Ausholen, r 1 = Fernkampf (Zielhilfe weit), ic Symbol, bt(p,gegner,abstand) = Bot nutzt es, f(p) Wirkung (false = nichts passiert, Abklingzeit zurück)
 const KIT=[
- {a:{cd:p=>{p.combo=p.ct>0?(p.combo%3)+1:1;p.ct=.8;p.fin=p.combo==3;return p.fin?.5:.27},wu:.05,f:p=>{const u=p.up?1:0;p.sw=p.fin?.25:.15;p.x+=p.fx*10;p.y+=p.fy*10;sfx(p.fin?'hit':'swing');cpMel(p,u?78:60,.3,p.fin?(u?30:24):(u?15:12),p.fin?260:120,p.fin?.6:.22,{gd:p.fin?2:1,drop:p.fin})}},
+ {a:{cd:p=>{p.combo=p.ct>0?(p.combo%3)+1:1;p.ct=.8;p.fin=p.combo==3;return p.fin?.85:.36},wu:.05,f:p=>{const u=p.up?1:0;p.sw=p.fin?.25:.15;p.x+=p.fx*10;p.y+=p.fy*10;sfx(p.fin?'hit':'swing');cpMel(p,u?78:60,.3,p.fin?(u?30:24):(u?15:12),p.fin?260:120,p.fin?.45:.18,{gd:p.fin?2:1,drop:p.fin})}},
   s1:{ic:'🛡️',cd:5,wu:.12,bt:(p,q,d)=>d<150,f:p=>{p.lng=.2;p.lsp=640;p.lh2=[];p.lg=0;p.ldm=p.up?18:14;p.lkb=360;p.lst=.9;p.sw=.3;shake=Math.max(shake,5);sfx('swing')}},
   s2:{ic:'🌀',cd:6,wu:.14,bt:(p,q,d)=>d<80,f:p=>{const r=p.up?100:84;p.spin=.35;pulses.push({x:p.x,y:p.y,life:.35,max:.35,r,col:0xdfe8f2});shake=Math.max(shake,9);sfx('hit');cpMel(p,r,-2,22,260,.5,{gd:2,drop:1})}},
   u:{ic:'🌪️',wu:.2,bt:(p,q,d)=>d<90,f:p=>{p.ws=3;p.wst=0;sfx('alarm');pulses.push({x:p.x,y:p.y,life:.5,max:.5,r:110,col:0xffd23f})}}},
@@ -431,7 +431,7 @@ addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Space'||e.code.startsW
 addEventListener('keyup',e=>keys[e.code]=0);
 const tc={dx:0,dy:0,j:false,jid:null,a:false,d:false,did:null,r:false,rid:null,c:false,cid:null,sid:null,aid:null,b:false,bid:null,l:false,lid:null,e:false,eid:null,u:false,uid:null,ox:0,oy:0,cx:0,cy:0};
 // Touch-Knöpfe: [Feld, x (im 960er-Bereich, rechts verankert), y, Radius, Trefferradius (0 = Rest), Symbol, Schriftgröße, Symbol-Versatz y]
-const TB=[["j",745,250,36,42,"🦘",30,11],['b',620,440,36,42,'🛡️',30,11],['l',620,350,36,42,'🎯',30,11],['c',740,345,36,45,'🔁',30,11],['e',645,262,34,40,'✴️',28,10],['u',860,205,34,40,'⭐',28,10],['r',860,310,40,55,'💨',30,11],['d',730,460,40,60,'⬇️',30,11],['a',850,420,56,0,'⚔️',44,15]],TK=.85;
+const TB=[["j",745,250,36,42,"🦘",30,11],['b',620,440,36,42,'🛡️',30,11],['l',620,350,36,42,'🎯',30,11],['c',740,345,36,45,'🔁',30,11],['e',645,262,34,40,'✴️',28,10],['u',860,205,34,40,'⭐',28,10],['d',730,460,40,60,'⬇️',30,11],['a',850,420,56,0,'⚔️',44,15]],TK=.85;
 // Splitscreen: Knöpfe verkleinert (TK) in die Hälfte des Touch-Spielers; tsT() = dessen Team oder -1
 function tsT(){if(!cpSV)return -1;const p=players.find(o=>o.src=='t');return p?p.team:-1}
 function tpos(x,y){const T=tsT();return T<0?{x:DX+x,y:y,k:1}:{x:-DX+(T+1)*SW/2-(960-x)*TK,y:H-(H-y)*TK,k:TK}}
@@ -478,11 +478,11 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-28f';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-28g';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
- const RL=TX.helpRows,R=[[RL[0],['Stick / Steuerkreuz','WASD (P2: Pfeiltasten)','links wischen']],[RL[1],[B("x"),'Leertaste (P2: Enter)','⚔️']],[RL[2],[B('b'),'E (P2: Shift rechts)','⬇️']],[RL[3],[B('rb'),'Shift links (P2: /)','💨']],[RL[9],[B("a"),"C (P2: Ä)","🦘"]],[RL[4],[B('y'),'Q (P2: .)','Knopf mit Klassen-Symbol']],[RL[10],[B('rt'),'G (P2: L)','Knopf links oben']],[RL[11],[B('rs'),'T (P2: K)','⭐']],[RL[5],[B('lt'),'F (P2: ,)','🛡️']],[RL[6],[B('lb'),'R (P2: ;)','🎯']],[RL[7],[B('lb')+' + rechter Stick','Z / X (P2: [ / ])','–']],[RL[8],[B('start'),'P','⏸️ oben rechts']]];
+ const RL=TX.helpRows,R=[[RL[0],['Stick / Steuerkreuz','WASD (P2: Pfeiltasten)','links wischen']],[RL[1],[B("x"),'Leertaste (P2: Enter)','⚔️']],[RL[2],[B('b'),'E (P2: Shift rechts)','⬇️']],[RL[9],[B("a"),"C (P2: Ä)","🦘"]],[RL[4],[B('y'),'Q (P2: .)','Knopf mit Klassen-Symbol']],[RL[10],[B('rt'),'G (P2: L)','Knopf links oben']],[RL[11],[B('rs'),'T (P2: K)','⭐']],[RL[5],[B('lt'),'F (P2: ,)','🛡️']],[RL[6],[B('lb'),'R (P2: ;)','🎯']],[RL[7],[B('lb')+' + rechter Stick','Z / X (P2: [ / ])','–']],[RL[8],[B('start'),'P','⏸️ oben rechts']]];
  const FT=tx('helpClose')+': '+(m=='p'?B('b')+' / '+B('a'):m=='k'?TX.helpEnter:TX.helpX)+(m=='t'?'':' · '+tx('helpScroll')+': '+(m=='p'?TX.helpStick:TX.helpArrows));
  const hd=['Controller ('+(cpPadT=='ps'?'PlayStation':'Xbox')+')',TX.helpKb,TX.helpTouch][c],cl='';
  const T=s=>s.replace(/\{(\w+)\}/g,(x,k)=>B(k));
@@ -696,10 +696,9 @@ function step(dt){cpBdt=dt;
   if(p.tf){const tf=p.tf,dn=!!inp.d;inp.dx=inp.dy=0;inp.a=false;inp.d=false;inp.ro=false;tf.t-=dt;if(!dn)tf.rl=1;else if(tf.rl){tf.dr=1;p.ln=.8}
    if(p.stun>0||p.hp<tf.hp||tf.dr){hatDrops.push({x:p.x,y:p.y,cls:tf.cls,up:tf.up,team:tf.team,t:.8,life:14,rot:0});p.tf=null;sfx(tf.dr?"lift":"hit")}
    else if(tf.t<=0){p.cls=tf.cls;p.upk=tf.up;p.up=tf.up;p.hp=CLS[tf.cls].hp;p.tf=null;sfx('pick');shake=Math.max(shake,4);pulses.push({x:p.x,y:p.y,life:.5,max:.5,r:80,col:tf.up?0xffd23f:0xffffff});fx(p.x,p.y,50,18,3,170,120,300,.55,2);rumble(p,100,.4,.6)}}
-  // Rolle (R1): kostet Ausdauer, unverwundbar während p.dash
-  if(inp.ro&&!p.rp&&p.dcd<=0&&p.dash<=0&&!p.carry&&!(p.wu>0)&&!(p.lng>0)&&(p.en==null?ENM:p.en)>=25){let mx=inp.dx,my=inp.dy;const mm=Math.hypot(mx,my);if(mm>.1){mx/=mm;my/=mm}else{mx=p.fx;my=p.fy}p.ddx=mx;p.ddy=my;p.dash=.22;p.dbk=0;p.dcd=.35;p.en=(p.en==null?ENM:p.en)-25;p.enT=.7;p.ct=0;p.ch=0;sfx('swing')}
+  // Ausweichrolle entfernt (v2026-11-28g, Nutzerwunsch: zu viel Ausweichen). Betaeubungs-Budget p.sb gegen Dauer-Laehmung (siehe hurt)
   // Block (L2) für alle Klassen; neu gedrückt kostet er etwas Ausdauer (kein Parade-Dauerfeuer)
-  p.rp=!!inp.ro;p.dash-=dt;p.dcd-=dt;{const b=!!inp.bl&&!p.carry&&!p.it&&p.dash<=0&&!(p.lng>0)&&p.stun<=0&&!(p.wu>0)&&!(p.ws>0)&&!(p.gst>0)&&(p.en==null?ENM:p.en)>0;if(b&&!p.blk){p.blT=0;p.en=Math.max(0,(p.en==null?ENM:p.en)-8);p.enT=.6}else if(b)p.blT+=dt;p.blk=b}if(p.blk)inp.a=false;
+  p.rp=!!inp.ro;p.dash-=dt;p.sb=Math.max(0,(p.sb||0)-dt*.6);p.dcd-=dt;{const b=!!inp.bl&&!p.carry&&!p.it&&p.dash<=0&&!(p.lng>0)&&p.stun<=0&&!(p.wu>0)&&!(p.ws>0)&&!(p.gst>0)&&(p.en==null?ENM:p.en)>0;if(b&&!p.blk){p.blT=0;p.en=Math.max(0,(p.en==null?ENM:p.en)-8);p.enT=.6}else if(b)p.blT+=dt;p.blk=b}if(p.blk)inp.a=false;
   p.cp=!!inp.cl;
   {const zw=inp.cl&&!p.cq&&p.zh&&!p.bc&&!p.tf&&(p.zw>0||p.zc>=1);if(zw){if(p.zw>0){p.zs=ZF[(ZF.indexOf(p.zs)+1)%3];fx(p.x,p.y,40,8,3,120,90)}else{p.zw=ZW;p.zs=ZF[0];p.zc=0}sfx('lift');rumble(p,50,.2,.3)}p.e1=inp.cl&&!p.cq&&!zw}p.bq=!!inp.bl;p.cq=!!inp.cl;
   const m=Math.hypot(inp.dx,inp.dy);
