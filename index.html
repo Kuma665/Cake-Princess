@@ -478,7 +478,7 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-28e';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-28f';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
@@ -606,13 +606,13 @@ function botInput(p){
  if(!p.carry&&p.cls!=5&&near&&nd<75&&!fol)tgt=near;
  // Kampf 2.0: Grundangriff in Reichweite, Fähigkeiten über KIT[..].bt, Priester heilt Verbündete mit dem Licht (Zielrichtung p.bfx)
  p.bfx=null;const RGc=c=>c==1||c==2||c==3;let a=false;
- if(!p.carry&&near){if(RGc(p.cls)){if(nd<(p.cls==1&&p.up?200:400)&&Math.random()<[.25,.5,.8][DIFF])a=true}else if(nd<(p.cls==8?72:p.cls==0&&p.up?80:58)&&Math.random()<[.3,.6,.9][DIFF])a=true}
- if(gatt&&Math.random()<.3)a=true;
- if(p.cls==4&&(tgt.hw!==undefined||tgt.n!==undefined||(BLD.includes(tgt)&&tgt.t==T&&!p.it))&&Math.hypot(tgt.x-p.x,tgt.y-p.y)<tgt.r+46&&Math.random()<.35)a=true;
- if(p.cls==3&&!p.carry&&!a){let w=null,wd=300;for(const q of players){if(q===p||q.team!=T||q.dead>0||q.hp>=CLS[q.cls].hp*.85)continue;const d0=Math.hypot(q.x-p.x,q.y-p.y);if(d0<wd){wd=d0;w=q}}if(w&&Math.random()<[.2,.4,.6][DIFF]){p.bfx=(w.x-p.x)/(wd||1);p.bfy=(w.y-p.y)/(wd||1);a=true}}
- if(p.cls==4)for(const g0 of GATE){if(g0.t!=T)continue;const r=g0.r;if(g0.hp<GHP&&Math.hypot(Math.max(r[0],Math.min(r[1],p.x))-p.x,Math.max(r[2],Math.min(r[3],p.y))-p.y)<60&&Math.random()<.1)a=true}
+ if(!p.carry&&near){if(RGc(p.cls)){if(nd<(p.cls==1&&p.up?200:400)&&Math.random()<cpPF([.25,.5,.8][DIFF]))a=true}else if(nd<(p.cls==8?72:p.cls==0&&p.up?80:58)&&Math.random()<cpPF([.3,.6,.9][DIFF]))a=true}
+ if(gatt&&Math.random()<cpPF(.3))a=true;
+ if(p.cls==4&&(tgt.hw!==undefined||tgt.n!==undefined||(BLD.includes(tgt)&&tgt.t==T&&!p.it))&&Math.hypot(tgt.x-p.x,tgt.y-p.y)<tgt.r+46&&Math.random()<cpPF(.35))a=true;
+ if(p.cls==3&&!p.carry&&!a){let w=null,wd=300;for(const q of players){if(q===p||q.team!=T||q.dead>0||q.hp>=CLS[q.cls].hp*.85)continue;const d0=Math.hypot(q.x-p.x,q.y-p.y);if(d0<wd){wd=d0;w=q}}if(w&&Math.random()<cpPF([.2,.4,.6][DIFF])){p.bfx=(w.x-p.x)/(wd||1);p.bfy=(w.y-p.y)/(wd||1);a=true}}
+ if(p.cls==4)for(const g0 of GATE){if(g0.t!=T)continue;const r=g0.r;if(g0.hp<GHP&&Math.hypot(Math.max(r[0],Math.min(r[1],p.x))-p.x,Math.max(r[2],Math.min(r[3],p.y))-p.y)<60&&Math.random()<cpPF(.1))a=true}
  if(a&&Math.random()>[.5,1,1][DIFF])a=false;
- let s1=false,s2=false,u=false;{const K=KIT[p.cls];if(K&&!p.carry&&p.stun<=0){const pr=[.01,.022,.04][DIFF],ok=S=>S&&S.bt&&S.bt(p,near,nd);if(K.s1&&p.c1<=0&&Math.random()<pr&&ok(K.s1))s1=true;if(K.s2&&p.c2<=0&&Math.random()<pr&&ok(K.s2))s2=true;if(K.u&&p.ul>=1&&Math.random()<pr*.7&&ok(K.u))u=true}}
+ let s1=false,s2=false,u=false;{const K=KIT[p.cls];if(K&&!p.carry&&p.stun<=0){const pr=[.01,.022,.04][DIFF],ok=S=>S&&S.bt&&S.bt(p,near,nd);if(K.s1&&p.c1<=0&&Math.random()<cpPF(pr)&&ok(K.s1))s1=true;if(K.s2&&p.c2<=0&&Math.random()<cpPF(pr)&&ok(K.s2))s2=true;if(K.u&&p.ul>=1&&Math.random()<cpPF(pr*.7)&&ok(K.u))u=true}}
  const wp=cpNav(p,tgt);
  const dx=wp.x-p.x,dy=wp.y-p.y,d=Math.hypot(dx,dy)||1;
  // Ausweichen/Blocken: EINE Entscheidung pro Bedrohung (Schuss: s.bD[p.i], Nahkampf-Ausholen: p.rmq/p.rmr), Chance RCH je Schwierigkeit – früher jedes Bild neu gewürfelt → wich fast immer aus
@@ -639,6 +639,7 @@ function botInput(p){
  return{dx:kd.dx,dy:kd.dy,a,cl:s1,s2,u,d:!!(p.cake&&!p.carry&&p.hp<CLS[p.cls].hp*.6&&(!near||nd>220)),ro,bl,lk,j:!p.carry&&((ro&&Math.random()<[.04,.08,.15][DIFF])||(near&&nd<110&&Math.random()<[.08,.15,.25][DIFF]*cpBdt))}
 }
 let cpBdt=1/60; // Bild-Zeit für Bot-Zufall pro Sekunde
+const cpPF=q=>1-Math.pow(1-q,cpBdt*60); // Bot-Chance je Bild (auf 60 Hz geeicht) -> bildratenunabhängig
 function step(dt){cpBdt=dt;
  {window.L3s=window.L3s||{};for(const gp of pads()){const on=!!(gp.buttons[10]&&gp.buttons[10].pressed);if(on&&!L3s[gp.index]){if(menu||paused){cpMute();sfx('pick')}else{const pl=players.find(q=>q.src=='p'+gp.index);cheatUp(pl?pl.team:null)}}L3s[gp.index]=on;const r3=!!(gp.buttons[11]&&gp.buttons[11].pressed);if(r3&&!L3s['r'+gp.index]&&(menu||paused)){cpFSToggle();sfx('pick')}L3s['r'+gp.index]=r3}}
  const stb=pads().some(gp=>gp.buttons[9]&&gp.buttons[9].pressed)||keys.KeyP;
