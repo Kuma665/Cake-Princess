@@ -38,7 +38,7 @@ const cpErrEl=document.getElementById('err');let cpErrT=0;
 function cpLine(e){const m=((e&&e.stack)||'').match(/:(\d+):\d+\)?\s*(\n|$)/);return m?' (Zeile '+m[1]+')':''}
 // Alle sichtbaren Texte (Deutsch) an einer Stelle, für spätere Übersetzung. Werte mit {a} {b} {y} … sind Tastenplatzhalter, Funktionen bekommen Werte.
 const TX={
- titel:'Cake Princess',ko:'K.O.!',entf:n=>'Prinzessin von '+n+' entführt!',rettet:(n,a,b)=>n+' rettet die Prinzessin! '+a+' : '+b,fastSieg:n=>n+': noch 1 Punkt zum Sieg!',beide:'Nächster Punkt entscheidet!',spezBereit:'Spezial bereit!',hilfe:'Hilfe!',ninjaUnsicht:'Ninja (unsichtbar)',spezial:'Spezial: {y}',ablegen:'{b}: ablegen',essen:'Ablegen halten: essen',bau:'Bau: 3 Holz',prinzessin:'Prinzessin',aufheben:'{b}: aufheben',abgeben:'{b}: abgeben',thron:'Thron',kerker:'Kerker ▼',zauberhut:'Zauberhut',
+ titel:'Cake Princess',ko:'K.O.!',entf:n=>'Prinzessin von '+n+' entführt!',rettet:(n,a,b)=>n+' rettet die Prinzessin! '+a+' : '+b,fastSieg:n=>n+': noch 1 Punkt zum Sieg!',beide:'Nächster Punkt entscheidet!',spezBereit:'Spezial bereit!',hilfe:'Hilfe!',ninjaUnsicht:'Ninja (unsichtbar)',spezial:'Spezial: {y}',ablegen:'{b}: ablegen',bau:'Bau: 3 Holz',prinzessin:'Prinzessin',aufheben:'{b}: aufheben',abgeben:'{b}: abgeben',thron:'Thron',kerker:'Kerker ▼',zauberhut:'Zauberhut',
  verbessern:'Draufschlagen: verbessern (6 Holz, 3 Erz)',hutTipp:'Hol dir einen Hut in deiner Burg: Krieger, Magier, Priester, Jäger oder Arbeiter!',
  posten:'Posten',postenKF:'Eigener Posten: hier heilen, {b} = Holz/Erz abgeben',zauberhutKF:'Zauberhut! {y} = Kraft wählen',keinGegner:'Kein Gegner in Reichweite',verbKosten:'Verbessern kostet 6 Holz + 3 Erz',
  spielerN:n=>'Spieler '+n,spielerH:'Spieler',
@@ -51,8 +51,8 @@ const TX={
  bln:['aus','wenig','brutal'],gfxN:['Niedrig','Mittel','Hoch'],fehler:(m,l)=>'Fehler: '+m+(l?' (Zeile '+l+')':''),grafikFehler:m=>'Grafik: '+m,noGL:'3D-Grafik (WebGL) kann nicht gestartet werden.<br><br>Bitte Browser neu starten. Hilft das nicht: PC neu starten (z. B. nach einem Grafiktreiber-Update), Grafiktreiber aktualisieren oder einen anderen Browser probieren.',helpClose:'Schließen',helpEnter:'Enter / Rücktaste',helpX:'„Schließen“',helpScroll:'Blättern',helpStick:'Stick',helpArrows:'Pfeiltasten',helpKb:'Tastatur',helpTouch:'Touch',helpSteuerung:'Steuerung',creditsTitel:'Credits',
  dreh:'Bitte Handy quer drehen',vollbild:'Vollbild',blutK:v=>'Blut: '+v,
  pauseHint:'{a} Wählen · {b} Weiterspielen',einstHint:'{a} OK · {b} Zurück',
- helpRows:['Laufen','Angreifen (halten = weiter)','Aufheben · Ablegen · Essen (halten)',"",'Fähigkeit 1 · Zauberhut-Form','Blocken (früh = Parade)','Anvisieren (halten)','Ziel wechseln','Pause',"Springen",'Fähigkeit 2','Ultimate (wenn voll)'],
- helpL:[['Ziel und Posten','Rette deine Prinzessin aus dem Gegner-Kerker auf deinen Thron und füttere die gegnerische mit Kuchen (dick = langsamer Träger). 5 Posten: zusammen schneller erobert; dort heilen und Holz/Erz abgeben.'],['Kuchen','Wachsen an hellen Tellern nach. {b} halten = essen (heilt 40 %), kurz tippen = ablegen. Die Prinzessin verliert alle 14 s einen Kuchen.']],
+ helpRows:['Laufen','Angreifen (halten = weiter)','Aufheben · Ablegen',"",'Fähigkeit 1 · Zauberhut-Form','Blocken (früh = Parade)','Anvisieren (halten)','Ziel wechseln','Pause',"Springen",'Fähigkeit 2','Ultimate (wenn voll)'],
+ helpL:[['Ziel und Posten','Rette deine Prinzessin aus dem Gegner-Kerker auf deinen Thron und füttere die gegnerische mit Kuchen (dick = langsamer Träger). 5 Posten: zusammen schneller erobert; dort heilen und Holz/Erz abgeben.'],['Kuchen','Wachsen an hellen Tellern nach. Nur für die Prinzessin, {b} = ablegen. Stillstehen heilt langsam. Die Prinzessin verliert alle 14 s einen Kuchen.']],
  helpR:[['Klassen und Hüte','Hut in der Burg aufheben ({b}), auch gefallene Hüte. Arbeiter: repariert das Tor, stellt Fallen, sammelt Holz und Erz; schlägt er auf ein Hut-Gebäude (6 Holz, 3 Erz), wird die Klasse fürs ganze Team stärker.'],['Zauberhut','Lila Sockel in jeder Burg. Innerhalb von 3 s mit {y} Kraft wählen: Ninja, Pirat oder Riese. Jede Form hat eigene Fähigkeiten.'],['Kampf','Jede Klasse hat 2 Fähigkeiten (Kreis = lädt) und eine Ultimate, die durch Treffer voll wird. Blocken kostet Ausdauer; kurz vor dem Treffer = Parade, der Gegner taumelt. Feuer + Eis = Dampf, Gefrorene zerspringen.']],
  credits:'Schrift: Baloo 2 (Ek Type, SIL Open Font License, Google Fonts)<br>3D: three.js (MIT-Lizenz)<br>Musik: „Playful Medieval War“ von vifotofreesounds (Pixabay, pixabay.com/music/folk-playful-medieval-war-486717)<br>Soundeffekte: im Spiel selbst erzeugt'};
 function tx(k,...a){const v=TX[k];return typeof v=='function'?v(...a):v==null?k:v}
@@ -483,7 +483,7 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-28l';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-28m';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
@@ -728,12 +728,9 @@ function step(dt){cpBdt=dt;
   p.prev=inp.a;
   if(inp.d&&!p.dp&&p.carry){const c=p.carry;c.by=null;c.x=p.x;c.y=p.y;p.carry=null;p.nl=1.2;sfx('lift')}
   if(inp.d&&!p.dp&&p.it&&!p.carry&&!p.cake&&!(p.src&&cpDepN(p))){const l=p.it;l.by=null;l.x=p.x+p.fx*28;l.y=p.y+p.fy*28;l.z=0;l.vz=0;p.it=null;p.ln=.8;sfx('lift')}
-  if(p.cake&&!p.carry){const mh=CLS[p.cls].hp;
-   if(p.cpw){if(!inp.d)p.cpw=0}else if(inp.d&&p.dash<=0){p.eh=(p.eh||0)+dt;
-    if(p.eh>.3&&p.hp<mh){p.eatg=.12;p.ep=(p.ep||0)+dt;if(Math.random()<.3)fx(p.x,p.y,40,1,4,40,60,200,.5,1.2);
-     if(p.ep>=1.1){cpHeal(p,Math.round(mh*.4));p.cake=false;p.ep=0;p.eh=0;p.eatg=0;sfx('pick');rumble(p,80,.2,.4);pulses.push({x:p.x,y:p.y,life:.4,max:.4,r:40,col:0x6be36b})}}}
-   else{if(p.eh>0&&!(p.ep>0)&&(p.eh<.3||p.hp>=mh)){p.cake=false;cakes.push({x:p.x+p.fx*30,y:p.y+p.fy*30});p.cn=.8;sfx('lift')}p.eh=0;p.ep=0;p.eatg=0}}
-  else{p.eh=0;p.ep=0;p.eatg=0;p.cpw=0}
+  // Kuchen ist nur für die Prinzessin: ○ legt ihn ab (nach dem Aufheben erst loslassen, p.cpw)
+  if(p.cake&&!p.carry){if(p.cpw){if(!inp.d)p.cpw=0}else if(inp.d&&!p.dp&&p.dash<=0){p.cake=false;cakes.push({x:p.x+p.fx*30,y:p.y+p.fy*30});p.cn=.8;sfx('lift')}}
+  else p.cpw=0;
   // Picknick: Menschen (nicht Riese) heilen nach IDLT s Stillstand ohne Kampf langsam (IDLR Anteil/s)
   if(p.src&&p.cls!=8&&!p.carry){const mh=CLS[p.cls].hp;if(Math.abs(inp.dx)>.15||Math.abs(inp.dy)>.15||inp.a||inp.cl||inp.s2||inp.u||inp.bl||inp.j||p.wu>0||p.blk||p.jz>0||p.hp<=0||p.dead>0||p.hp>=mh){p.idl=0;p.idA=0}else{p.idl=(p.idl||0)+dt;if(p.idl>IDLT){p.idA=(p.idA||0)+mh*IDLR*dt;if(Math.random()<dt*3)fx(p.x,p.y,40,1,3,40,60,200,.5,1.2);if(p.idA>=mh*.05){const n=Math.floor(p.idA);p.idA-=n;cpHeal(p,n)}}}}
   const dpr=inp.d&&!p.dp;p.dp=!!inp.d;p.nl-=dt;p.tcd-=dt;p.cn=(p.cn||0)-dt;p.ln=(p.ln||0)-dt;p.ccd-=dt;p.spd-=dt;
@@ -1352,9 +1349,7 @@ function wLab(t){const hum=p=>p.src&&(t<0||p.team==t);cpDNdraw();
   txtW((p.src?'P'+pnum(p):'Bot')+' '+cn(p)+(p.pz>0?' ☠':'')+(p.brn>0?' 🔥':'')+(p.frz>0?' ❄️':'')+(p.mrk>0?' ✖':'')+(p.tml>0?' 💫':'')+(p.slw>0?' 🐌':'')+(p.rg>0?' 😡':'')+(p.shd>0?' 🛡️':'')+(p.spd>0?' 👟':'')+(p.it?(p.it.k?' ⛏️':' 🪵'):''),q.x,q.y-12,16,'#3a2340');
   {const f=Math.max(0,p.hp)/CLS[p.cls].hp;g.fillStyle='#000a';g.fillRect(q.x-21,q.y-3,42,7);g.fillStyle=p.team?'#5aa8ff':'#ff5a6a';g.fillRect(q.x-20,q.y-2,40*f,5);if(p.wu>0&&p.wm>=.1)txtW('!',q.x+30,q.y+4,22,'#ffd23f')} // Lebensbalken; "!" = holt zu einer Fähigkeit aus
   if(p.bc){g.fillStyle='#fff';g.fillRect(q.x-16,q.y+13,32*Math.max(0,p.zt/15),3)}else if(p.zw>0&&p.src){g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,5);g.fillStyle='#fff';g.fillRect(q.x-16,q.y+6,32*p.zw/ZW,3);cpHint(CLS[p.zs].n+' {y}',q.x,q.y-28,13,'#6a3fa0','center',p.src)}else if(p.zh&&p.src){g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,5);g.fillStyle=p.zc>=1?'#ffd23f':'#b06be0';g.fillRect(q.x-16,q.y+6,32*p.zc,3);if(p.zc>=1)cpHint('✦ {y}',q.x,q.y-28,12,'#6a3fa0','center',p.src)}
-  if(p.tf){const f=Math.max(0,Math.min(1,1-p.tf.t));g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,7);g.fillStyle='#ffd23f';g.fillRect(q.x-16,q.y+6,32*f,5);if(p.src)cpHint(tx('ablegen'),q.x,q.y-28,12,'#3a2340','center',p.src)}
-  if(p.ep>0){const f=Math.min(1,p.ep/1.1);g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,7);g.fillStyle='#6be36b';g.fillRect(q.x-16,q.y+6,32*f,5)}
-  else if(p.src&&p.cake&&p.hp<CLS[p.cls].hp)txtW(tx('essen'),q.x,q.y-28,12,'#3a2340')}
+  if(p.tf){const f=Math.max(0,Math.min(1,1-p.tf.t));g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,7);g.fillStyle='#ffd23f';g.fillRect(q.x-16,q.y+6,32*f,5);if(p.src)cpHint(tx('ablegen'),q.x,q.y-28,12,'#3a2340','center',p.src)}}
  for(const G of GATE){const gy=(G.r[2]+G.r[3])/2;if(G.hp<=0){const q=sp(G.r[0]+8*SCL,gy,70);txtW(tx('bau'),q.x,q.y,13,'#fff');continue}if(G.hp>=GHP)continue;const q=sp(G.r[0]+8*SCL,gy,85),f=G.hp/GHP;g.fillStyle="#0008";g.fillRect(q.x-19,q.y-4,38,8);g.fillStyle=f>.5?"#6be36b":f>.25?"#ffd23f":"#ff3b4e";g.fillRect(q.x-18,q.y-3,36*f,6)}
  if(!menu&&over<0){const lp=players.find(p=>hum(p)&&p.dead<=0);if(lp&&cdown<=0){const pr=prin[lp.team],q=sp(pr.x,pr.y,40);
    if(pr.by&&(q.x<VX0+10||q.x>VX0+VW-10||q.y<60||q.y>H-10)){const cx=VX0+VW/2,cy=H/2,dx=q.x-cx,dy=q.y-cy,k=Math.min((VW/2-30)/Math.abs(dx||.001),(H/2-40)/Math.abs(dy||.001)),ax=cx+dx*k,ay=cy+dy*k;
