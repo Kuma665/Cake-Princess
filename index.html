@@ -139,7 +139,7 @@ function gStomp(p){const T=p.team,sx=p.fy*p.gsd,sy=-p.fx*p.gsd,cx=p.x+sx*34+p.fx
  for(const q of players){if(q.team==T||q.dead>0||q.dash>0)continue;const dx=q.x-cx,dy=q.y-cy,d=Math.hypot(dx,dy);if(d<95){hurt(q,12,dx/(d||1),dy/(d||1),170,.35,p.i);if(q.hp>0&&q.carry){q.carry.by=null;q.carry.x=q.x;q.carry.y=q.y;q.carry=null;q.nl=1.2}}}
  gateHit(p,90,1);gather(p,1,90);if(--p.gsn>0){p.gst=.32;p.gsd=-p.gsd}}
 // ===== Kampf 2.0 (Zweig kampf, v2026-11-27c) =====
-// □ inp.a Grundangriff (beim Drücken, halten = weiter, Puffer p.ab), △ inp.cl Fähigkeit 1 (Abklingzeit p.c1), R2 inp.s2 Fähigkeit 2 (p.c2), R1 inp.u Ultimate (p.ul 0..1: lädt durch Schaden/Heilen und langsam von selbst)
+// □ inp.a Grundangriff (beim Drücken, halten = weiter, Puffer p.ab), △ inp.cl Fähigkeit 1 (Abklingzeit p.c1), R1 inp.s2 Fähigkeit 2 (p.c2), R2 inp.u Ultimate (p.ul 0..1: lädt durch Schaden/Heilen und langsam von selbst)
 // L2 inp.bl Block für alle (Ausdauer p.en, Erholpause p.enT; in den ersten 0,2 s p.blT = Parade: Angreifer taumelt p.tml), (entfernt v2026-11-28g:) R1 inp.ro Rolle (kostet Ausdauer, unverwundbar über p.dash)
 // Ausholen: p.wu (Rest), p.wm (Dauer), p.wk ('a',1,2,'u'); Treffer brechen nur den Grundangriff ab, Fähigkeiten haben Rüstung. Bots lesen p.wu (Block/Ausweichen), Bot-Zielrichtung p.bfx/p.bfy
 // Zustände: p.brn brennt (p.brb Verursacher), p.frz gefroren (nächster Treffer >=10 zerschmettert x1,6), p.mrk markiert (+25 %), p.tml taumelt (+50 %), p.slw langsam, p.rg Raserei, p.ws Wirbelsturm. Feuer + Eis = Dampf
@@ -181,7 +181,7 @@ function cpBlink(p,L){const s=1/SCL,h0=cpHL(p.x*s,p.y*s);let bx=p.x,by=p.y;
  fx(p.x,p.y,40,14,3,140,100,300,.4,1.6);pulses.push({x:p.x,y:p.y,life:.3,max:.3,r:40,col:0xb06be0});p.x=bx;p.y=by;p.lx=p.vx=bx;p.ly=p.vy=by;p.lh=dep(bx,by);p.mvx=p.mvy=0;
  fx(bx,by,40,14,3,140,100,300,.4,1.6);pulses.push({x:bx,y:by,life:.3,max:.3,r:40,col:0xb06be0});sfx('lift')}
 function cpDropC(q){if(q.hp>0&&q.carry){q.carry.by=null;q.carry.x=q.x;q.carry.y=q.y;q.carry=null;q.nl=1.2}}
-// Klassen-Ausstattung: a Grundangriff, s1 Fähigkeit 1 (△), s2 Fähigkeit 2 (R2), u Ultimate (R1)
+// Klassen-Ausstattung: a Grundangriff, s1 Fähigkeit 1 (△), s2 Fähigkeit 2 (R1), u Ultimate (R2)
 // Felder: cd Abklingzeit (Zahl oder Funktion), wu Ausholen, r 1 = Fernkampf (Zielhilfe weit), ic Symbol, bt(p,gegner,abstand) = Bot nutzt es, f(p) Wirkung (false = nichts passiert, Abklingzeit zurück)
 const KIT=[
  {a:{cd:p=>{p.combo=p.ct>0?(p.combo%3)+1:1;p.ct=.8;p.fin=p.combo==3;return p.fin?.85:.36},wu:.05,f:p=>{const u=p.up?1:0;p.sw=p.fin?.25:.15;p.x+=p.fx*10;p.y+=p.fy*10;sfx(p.fin?'hit':'swing');cpMel(p,u?78:60,.3,p.fin?(u?30:24):(u?15:12),p.fin?260:120,p.fin?.45:.18,{gd:p.fin?2:1,drop:p.fin})}},
@@ -493,11 +493,11 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-29i';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-29j';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
- const RL=TX.helpRows,R=[[RL[0],['Stick / Steuerkreuz','WASD (P2: Pfeiltasten)','links wischen']],[RL[1],[B("x"),'Leertaste (P2: Enter)','⚔️']],[RL[2],[B('b'),'E (P2: Shift rechts)','⬇️']],[RL[9],[B("a"),"C (P2: Ä)","🦘"]],[RL[4],[B('y'),'Q (P2: .)','Knopf mit Klassen-Symbol']],[RL[10],[B('rt'),'G (P2: L)','Knopf links oben']],[RL[11],[B('rb'),'T (P2: K)','⭐']],[RL[5],[B('lt'),'F (P2: ,)','🛡️']],[RL[6],[B('lb'),'R (P2: ;)','🎯']],[RL[7],[B('lb')+' + rechter Stick','Z / X (P2: [ / ])','–']],[RL[8],[B('start'),'P','⏸️ oben rechts']]];
+ const RL=TX.helpRows,R=[[RL[0],['Stick / Steuerkreuz','WASD (P2: Pfeiltasten)','links wischen']],[RL[1],[B("x"),'Leertaste (P2: Enter)','⚔️']],[RL[2],[B('b'),'E (P2: Shift rechts)','⬇️']],[RL[9],[B("a"),"C (P2: Ä)","🦘"]],[RL[4],[B('y'),'Q (P2: .)','Knopf mit Klassen-Symbol']],[RL[10],[B('rb'),'G (P2: L)','Knopf links oben']],[RL[11],[B('rt'),'T (P2: K)','⭐']],[RL[5],[B('lt'),'F (P2: ,)','🛡️']],[RL[6],[B('lb'),'R (P2: ;)','🎯']],[RL[7],[B('lb')+' + rechter Stick','Z / X (P2: [ / ])','–']],[RL[8],[B('start'),'P','⏸️ oben rechts']]];
  const FT=tx('helpClose')+': '+(m=='p'?B('b')+' / '+B('a'):m=='k'?TX.helpEnter:TX.helpX)+(m=='t'?'':' · '+tx('helpScroll')+': '+(m=='p'?TX.helpStick:TX.helpArrows));
  const hd=['Controller ('+(cpPadT=='ps'?'PlayStation':'Xbox')+')',TX.helpKb,TX.helpTouch][c],cl='';
  const T=s=>s.replace(/\{(\w+)\}/g,(x,k)=>B(k));
@@ -586,7 +586,7 @@ function readInput(p){
    const b=n=>gp.buttons[n]&&gp.buttons[n].pressed;
    lk=b(4);if(!lk){if(b(14))dx=-1;if(b(15))dx=1}if(b(12))dy=-1;if(b(13))dy=1;
    const rx=gp.axes[2]||0;sw=(rx>.6||(lk&&b(15)))?1:((rx<-.6||(lk&&b(14)))?-1:0);
-   a=b(2);j=b(0);ok=b(0);d=b(1);ro=b(5);s2=b(7);u=b(5);cl=b(3);bl=b(6)}}
+   a=b(2);j=b(0);ok=b(0);d=b(1);ro=b(5);s2=b(5);u=b(7);cl=b(3);bl=b(6)}}
  return{dx,dy,a,d,ro,cl,bl,lk,sw,j,s2,u,ok:ok===null?a:ok}
 }
 function botInput(p){
@@ -1285,7 +1285,7 @@ function hPanel(lp,t){const sv=t>=0,mh=CLS[lp.cls].hp,w=sv?150:220,sw=84,rw=114,
  {hPill(x,10,w,38);
    {const f=Math.max(0,lp.hp)/mh,bx=x+12,bw=w-24;hrr(bx,16,bw,17,8);g.fillStyle='#3a1f1f';g.fill();if(f>0){hrr(bx,16,Math.max(16,bw*f),17,8);g.fillStyle=f>.5?'#ff3b4e':f>.25?'#ff7a3b':(Math.floor(performance.now()/250)%2?'#ff2030':'#ff8090');g.fill()}
     txtO(Math.ceil(Math.max(0,lp.hp))+' / '+mh,x+w/2,30,13,'#fff');const e=Math.max(0,lp.en==null?ENM:lp.en)/ENM;hrr(bx,37,bw,6,3);g.fillStyle='#2a1a10';g.fill();if(e>0){hrr(bx,37,Math.max(6,bw*e),6,3);g.fillStyle=e<.3?'#ff9a3b':'#ffd23f';g.fill()}}
-   if(sk){hPill(x,ay,w,34);const L=[[K.s1,lp.c1,'y'],[K.s2,lp.c2,'rt'],[K.u,-1,'rb']].filter(a=>a[0]),dx=(w-16)/L.length;
+   if(sk){hPill(x,ay,w,34);const L=[[K.s1,lp.c1,'y'],[K.s2,lp.c2,'rb'],[K.u,-1,'rt']].filter(a=>a[0]),dx=(w-16)/L.length;
     L.forEach((a,i)=>{const f=a[1]<0?(lp.ul||0):1-a[1]/(a[0].cd||1);cpSkI(x+8+dx*i+16,ay+17,12,a[0],f,a[2],lp.src)})}
    g.save();g.translate(0,y2);{const T=lp.team,rs=RES[T];
     hPill(lx,10,sw,38);
