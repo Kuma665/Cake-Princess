@@ -489,7 +489,7 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-29';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-11-29b';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
@@ -1321,7 +1321,7 @@ function draw(){
   if(!players.some(p=>p.src))txt(cpMode()=='t'?'Tippe auf den Bildschirm oder drücke eine Taste':'Drücke eine Taste',W/2,480,24,'#fff');
   else if(players.some(p=>p.src&&!p.pick))txt(tx('waehle',cpMode()),W/2,478,20,'#ffe9cf');
   else{const m=cpMode();txt(tx('bereit',players.filter(p=>p.src&&p.ready).length,players.filter(p=>p.src).length,m),W/2,478,18,'#ffe9cf')}
-  {const B=CPDB;g.globalAlpha=.92;hrr(B.x,B.y,B.w,B.h,B.h/2);g.fillStyle='#fff3e2';g.fill();g.globalAlpha=1;g.lineWidth=3;g.strokeStyle='#2a1610';g.stroke();const pd=cpMode()=='p',ty=B.y+B.h*.68;cpHint(tx('bots'),W/2+6,ty,20,'#3a2340','right');cpHint(TX.diffN[DIFF],W/2+14,ty,20,'#3a2340','left');cpHint(pd?'{lb}':'◀',B.x+24,ty,20,'#3a2340');cpHint(pd?'{rb}':'▶',B.x+B.w-24,ty,20,'#3a2340')}
+  {const B=CPDB;g.globalAlpha=.92;hrr(B.x,B.y,B.w,B.h,B.h/2);g.fillStyle='#fff3e2';g.fill();g.globalAlpha=1;g.lineWidth=3;g.strokeStyle='#2a1610';g.stroke();const pd=cpMode()=='p',ty=B.y+B.h*.68;g.font='800 20px "Baloo 2","Trebuchet MS",sans-serif';const lw=g.measureText(tx('bots')).width,vw=Math.max(...TX.diffN.map(s=>g.measureText(s).width)),x0=W/2-(lw+8+vw)/2;cpHint(tx('bots'),x0,ty,20,'#3a2340','left');cpHint(TX.diffN[DIFF],x0+lw+8,ty,20,'#3a2340','left');cpHint(pd?'{lb}':'◀',B.x+24,ty,20,'#3a2340');cpHint(pd?'{rb}':'▶',B.x+B.w-24,ty,20,'#3a2340')}
   cpCorner(tx('bereitHint'))}
  else if(cdown>0)txt(Math.ceil(cdown-.2)>0?Math.ceil(cdown-.2)+'':'Los!',W/2,H/2+30,120,'#fff');
  if(!players.some(p=>p.src)&&!menu)txt(tx('mitspielen'),W/2,H-24,22,'#3a2340');
