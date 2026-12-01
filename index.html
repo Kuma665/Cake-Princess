@@ -177,7 +177,7 @@ function cpHeal(q,n,by){const m=CLS[q.cls].hp,o=q.hp;q.hp=Math.min(m,q.hp+n);con
 function cpTgt(p,rg){const l=p.lt,q=l&&l.team!=p.team&&!(l.dead>0)&&Math.hypot(l.x-p.x,l.y-p.y)<rg?l:cpBest(p,rg,.5);if(q)return{x:q.x,y:q.y};return{x:Math.max(40,Math.min(WW-40,p.x+p.fx*rg*.6)),y:Math.max(40,Math.min(HH-40,p.y+p.fy*rg*.6))}}
 function cpWarn(p,k,x,y,r,t,n,iv){if(DLY.length<16)DLY.push({k,x,y,r,t,m:t,n:n||1,iv:iv||0,T:p.team,o:p.i})}
 function cpDLY(dt){for(let i=DLY.length-1;i>=0;i--){const e=DLY[i];e.t-=dt;if(e.t>0)continue;
- if(e.k=='kan'){for(const q of players){if(q.dead>0||q.dash>0)continue; // trifft alle, auch eigenes Team und den Piraten selbst (v2026-12-01r; dann ohne Angreifer: kein Kill, keine Bot-Rache)
+ if(e.k=='kan'){for(const q of players){if(q.dead>0||q.dash>0)continue; // trifft alle, auch eigenes Team und den Piraten selbst (v2026-12-01s; dann ohne Angreifer: kein Kill, keine Bot-Rache)
  const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(d>=e.r)continue;const u=d<KR0?1:1-(d-KR0)/(e.r-KR0),f=d<KR0?1:.1+.9*u*u;hurt(q,Math.round(100*f),dx/(d||1),dy/(d||1),80+240*f,f>.6?.5:f>.3?.2:.08,q.team==e.T?null:e.o,0)} // Mitte 100, nach außen schnell fallend bis 10
   cpAoe(e.x,e.y,e.r,0,0,0,e.o,e.T,{gd:4});pulses.push({x:e.x,y:e.y,life:.5,max:.5,r:e.r,col:0xff7a1a});fx(e.x,e.y,20,28,0,340,260,700,.7,2.4);shake=Math.max(shake,14);sfx('die')}
  else if(e.k=='met'){cpAoe(e.x,e.y,e.r,45,320,.6,e.o,e.T,{fi:3,gd:6});pulses.push({x:e.x,y:e.y,life:.5,max:.5,r:e.r,col:0xff7a1a});fx(e.x,e.y,20,28,0,340,260,700,.7,2.4);shake=Math.max(shake,14);sfx('die')}
@@ -195,7 +195,7 @@ function cpBlink(p,L){const s=1/SCL,h0=cpHL(p.x*s,p.y*s);let bx=p.x,by=p.y;
  fx(p.x,p.y,40,14,3,140,100,300,.4,1.6);pulses.push({x:p.x,y:p.y,life:.3,max:.3,r:40,col:0xb06be0});p.x=bx;p.y=by;p.lx=p.vx=bx;p.ly=p.vy=by;p.flh=dep(bx,by);p.mvx=p.mvy=0;
  fx(bx,by,40,14,3,140,100,300,.4,1.6);pulses.push({x:bx,y:by,life:.3,max:.3,r:40,col:0xb06be0});sfx('lift')}
 function cpDropC(q){if(q.hp>0&&q.carry){q.carry.by=null;q.carry.x=q.x;q.carry.y=q.y;q.carry=null;q.nl=1.2}}
-// Pirat-Kanone (v2026-12-01n, wie Original): Mensch △ halten = zielen (p.pa): das X steht immer KD vor dem Piraten in Blickrichtung (cpKanP, v2026-12-01r), er läuft normal weiter und zielt durch Laufen/Drehen;
+// Pirat-Kanone (v2026-12-01n, wie Original): Mensch △ halten = zielen (p.pa): das X steht immer KD vor dem Piraten in Blickrichtung (cpKanP, v2026-12-01s), er läuft normal weiter und zielt durch Laufen/Drehen;
 // loslassen = „Jarrr!“ (Sprechblase bis p.jarT, GT-ms) + blinkendes X (DLY k:'kan') an der Stelle des X
 // nach KFT s fällt die Kugel (Kreis KR=200, v2026-12-01p): bis KR0 100 Schaden (5 Herzen), danach schnell fallend 10+90·(1-t)² bis 10 am Rand. Bots: cpKanB (zielen direkt auf Gegner bis KRG, Schwer mit Vorhalt)
 const KRG=400,KD=260,KFT=2,KR=200,KR0=40;
@@ -536,7 +536,7 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-12-01r';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-12-01s';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
@@ -1201,9 +1201,18 @@ function cpCams(){
   R.getSize(cpV2);const w=cpV2.x,h=cpV2.y,hw=Math.floor(w/2);R.setScissorTest(true);
   for(const t of [0,1]){const st=CST[t];camAim(players.filter(p=>p.src&&p.team==t&&p.dead<=0),st,1,!cpSVo);camSet(CAMS[t],st);
    for(const m of pam.values())m.visible=!!m.on&&m.T==t; // Ziel-X der Kanone nur in der Hälfte des eigenen Teams
+   for(const m of pm){const u=m.userData;if(u.gO&&u.gB)m.visible=u.gT==t} // unsichtbarer Ninja nur in der Hälfte des eigenen Teams (durchsichtig)
    const x0=t?hw:0,ww=t?w-hw:hw;R.setViewport(x0,0,ww,h);R.setScissor(x0,0,ww,h);R.render(sc,CAMS[t])}
   R.setScissorTest(false);R.setViewport(0,0,w,h)}
  cpSVo=cpSV;shake*=.9;zoomK*=.92}
+const cpOwnV=p=>players.some(v=>v.src&&v.team==p.team); // eigenes Team hat einen Menschen → sieht den unsichtbaren Ninja durchsichtig
+function cpGhost(m,on,T){const u=m.userData;u.gT=T;u.gB=m.visible;if(!on&&!u.gO)return; // Figur durchsichtig (Ninja unsichtbar, eigene Sicht)
+ if(on){u.gH=u.gH||[];u.gC=u.gC||[];m.traverse(o=>{if(!o.isMesh)return;const mt=o.material;
+   if(mt&&mt.isMeshLambertMaterial){let c=mt;if(!u.hfm.includes(c)){c=mt.clone();u.hfm.push(c);o.material=c}if(!c.userData.gS){c.userData.gS=[c.transparent,c.opacity,c.depthWrite];c.transparent=true;c.opacity=.35;c.depthWrite=false;c.needsUpdate=true}}
+   else if(o.visible){o.visible=false;u.gH.push(o)} // Umrisse/Silhouette weg
+   if(o.castShadow){o.castShadow=false;u.gC.push(o)}});u.gO=1;return}
+ for(const c of u.hfm){const s=c.userData.gS;if(s){c.transparent=s[0];c.opacity=s[1];c.depthWrite=s[2];c.needsUpdate=true;delete c.userData.gS}}
+ for(const o of u.gH)o.visible=true;for(const o of u.gC)o.castShadow=true;u.gH=[];u.gC=[];u.gO=0}
 const dhm=new Map();
 function dropHats(){
  for(const c of CSP)c.pm.material.color.setHex(c.c?0xff9cc0:0xcdbfa8);
@@ -1243,7 +1252,7 @@ function render3D(){dropHats();
  for(const l of loot)if(!lom.has(l))lom.set(l,mkLoot(l.k));
  for(const [l,m] of lom){if(!loot.includes(l)){sc.remove(m);lom.delete(l)}else if(l.by){const b=l.by;m.position.set(wx(l.x+b.fx*19),dep(b.x,b.y)+23+Math.sin(performance.now()/160)*1,wz(l.y+b.fy*19));m.rotation.y=Math.atan2(b.fx,b.fy);m.scale.setScalar(l.k?.75:.8)}else{m.position.set(wx(l.x),dep(l.x,l.y)+(l.k?9:7)+l.z,wz(l.y));m.rotation.y=l.ang;m.scale.setScalar(1)}}
  for(const [c,m] of cm){if(!cakes.includes(c)){sc.remove(m);cm.delete(c)}else m.position.set(wx(c.x),dep(c.x,c.y),wz(c.y))}
- players.forEach((p,i)=>{let c0=null,u0=0;if(p.zw>0){c0=p.cls;u0=p.up;p.cls=p.zs;p.up=0}const m=pm[i];const ko=p.dead>0&&p.dt0<.55;m.visible=(p.dead<=0||ko)&&!(p.inv>0)&&!(GT<(p.ivT||0)&&Math.floor(GT/70)%2);{const gs=p.cls==8?1.3:1;m.scale.set(1.35*gs,(p.dash>0?.55:p.eatg>0?.8:1)*1.35*gs,1.35*gs)}{const u=m.userData;if(!u.hfm){u.hfm=[];const mc=new Map();m.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial){let c=mc.get(o.material);if(!c){c=o.material.clone();mc.set(o.material,c);u.hfm.push(c)}o.material=c}});for(const k in u){const v=u[k];if(v&&v.isMaterial&&mc.has(v))u[k]=mc.get(v)}
+ players.forEach((p,i)=>{let c0=null,u0=0;if(p.zw>0){c0=p.cls;u0=p.up;p.cls=p.zs;p.up=0}const m=pm[i];const ko=p.dead>0&&p.dt0<.55;m.visible=(p.dead<=0||ko)&&!(p.inv>0&&!cpOwnV(p))&&!(GT<(p.ivT||0)&&Math.floor(GT/70)%2);{const gs=p.cls==8?1.3:1;m.scale.set(1.35*gs,(p.dash>0?.55:p.eatg>0?.8:1)*1.35*gs,1.35*gs)}{const u=m.userData;if(!u.hfm){u.hfm=[];const mc=new Map();m.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial){let c=mc.get(o.material);if(!c){c=o.material.clone();mc.set(o.material,c);u.hfm.push(c)}o.material=c}});for(const k in u){const v=u[k];if(v&&v.isMaterial&&mc.has(v))u[k]=mc.get(v)}
   // Silhouette hinter Hindernissen: nur sichtbar, wo etwas davor steht (GreaterDepth)
   m.traverse(o=>{if(o.isMesh)o.renderOrder=2}); // Figuren nach den Silhouetten zeichnen (renderOrder 1), sonst verdecken sich Figuren gegenseitig
   const xm=u.xrm=new THREE.MeshBasicMaterial({color:hx(p.team),depthWrite:false,depthFunc:THREE.GreaterDepth});
@@ -1278,6 +1287,7 @@ m.rotation.z=p.stun>0?.3*Math.sin(performance.now()/40):0;
   {const sd=u.sd,on=p.cls==0&&!p.up;sd.visible=on;if(on){u.bk=(u.bk||0)+((p.blk?1:0)-(u.bk||0))*.3;const k=u.bk;sd.position.set(-13*(1-k),17+3*k,2+16*k);sd.rotation.y=-1.45*(1-k);sd.scale.setScalar(1+.35*k);{const bw=p.bw||0,tn=performance.now();sd.rotation.z=Math.sin(tn/16)*bw*1.8;sd.position.x+=Math.sin(tn/11)*bw*5;sd.scale.multiplyScalar(1+bw*.6)}}}
   m.userData.ck.visible=p.cake;if(p.cake){const ck=m.userData.ck,pk=Math.max(0,p.pk||0);ck.rotation.z=Math.sin(performance.now()/70)*(.12+pk*1.1);ck.scale.setScalar(.9*(1+pk*.6));if(m.userData.run>.2&&Math.random()<.35)fx(p.x-p.fx*14,p.y-p.fy*14,48,1,Math.random()<.5?2:3,14,10,300,.6,1.3)}const C=CLS[p.cls],ht=m.userData.hat;m.userData.body.material.color.setHex(hx(p.team));u.am.color.setHex(hx(p.team));ht.visible=p.cls==5;ht.material.color.setHex(hx(p.team));ht.scale.set(1,C.hs,1);ht.position.y=45+7*C.hs;for(let k=0;k<9;k++){const hn=u.hats[k],hu=u.hatsU[k];hn.visible=p.cls==k&&!p.up;hu.visible=p.cls==k&&!!p.up;hn.position.y=hu.position.y=45;hn.rotation.y=hu.rotation.y=0}
   if(p.tf){const tn=performance.now(),hm=p.tf.up?u.hatsU[p.tf.cls]:u.hats[p.tf.cls];hm.visible=true;hm.position.y=45+26+Math.sin(tn/90)*2;hm.rotation.y=tn/300;for(const h of u.hn){h[0].position.y=h[1].position.y=32;h[0].position.z=h[1].position.z=3}for(const a of u.ar)a.rotation.x=-1.7}wpv.visible=(p.cls==0||p.cls==4||p.cls==6||p.cls==7)&&!p.it;u.gr.visible=!!p.up;if(p.it){u.fs.visible=true;u.fl[0].position.z=u.fl[1].position.z=14}if(p.cls==8&&(p.gst>0||p.gsl>0)){const ar=m.userData.ar;if(p.gsl>0){const k=p.gss>0?1:0;ar[k].rotation.x=-1;ar[1-k].rotation.x=-2.2}else{ar[0].rotation.x=ar[1].rotation.x=-2.9}}if(c0!=null){p.cls=c0;p.up=u0}})
+ players.forEach((p,i)=>cpGhost(pm[i],p.inv>0&&cpOwnV(p),p.team));
  prin.forEach((pr,i)=>{const m=prm[i];m.rotation.z=pr.by?Math.sin(performance.now()/70)*.14:0;m.position.set(wx(pr.x),(pr.by?24:0)+dep(pr.x,pr.y),wz(pr.y));
   fxPrin(m,pr.f);
   {const u=m.userData,d=u.df,sS=1+d*.26,sY=1+d*.06,kk=1+d*.1;u.up=(u.up||0)+((pr.by?1:0)-(u.up||0))*.2;const up=u.up,L=(a,b)=>a+(b-a)*up,wv=Math.sin(performance.now()/90)*1.8*up;
