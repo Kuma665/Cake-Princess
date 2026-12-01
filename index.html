@@ -51,7 +51,7 @@ const TX={
  bln:['aus','wenig','brutal'],gfxN:['Niedrig','Mittel','Hoch'],fehler:(m,l)=>'Fehler: '+m+(l?' (Zeile '+l+')':''),grafikFehler:m=>'Grafik: '+m,noGL:'3D-Grafik (WebGL) kann nicht gestartet werden.<br><br>Bitte Browser neu starten. Hilft das nicht: PC neu starten (z. B. nach einem Grafiktreiber-Update), Grafiktreiber aktualisieren oder einen anderen Browser probieren.',helpClose:'Schließen',helpEnter:'Enter / Rücktaste',helpX:'„Schließen“',helpScroll:'Blättern',helpStick:'Stick',helpArrows:'Pfeiltasten',helpKb:'Tastatur',helpTouch:'Touch',helpSteuerung:'Steuerung',creditsTitel:'Credits',
  dreh:'Bitte Handy quer drehen',vollbild:'Vollbild',blutK:v=>'Blut: '+v,
  pauseHint:'{a} Wählen · {b} Weiterspielen',einstHint:'{a} OK · {b} Zurück',
- helpRows:['Laufen','Angreifen (halten = aufladen)','Aufheben · Ablegen',"",'Hut-Version · Spezial · Zauberhut','Blocken (nur Krieger)','Anvisieren (halten)','Ziel wechseln','Pause',"Springen",'Fähigkeit 2','Ultimate (wenn voll)'],
+ helpRows:['Laufen','Angreifen (halten = aufladen)','Aufheben · Ablegen',"",'Hut-Version · Spezial · Zauberhut','Blocken (nur Krieger)','Anvisieren (halten)','Ziel wechseln','Pause',"Springen",'Karte ein/aus'],
  helpL:[['Ziel und Posten','Rette deine Prinzessin aus dem Gegner-Kerker auf deinen Thron und füttere die gegnerische mit Kuchen (dick = langsamer Träger). 5 Posten: zusammen schneller erobert; dort heilen und Holz/Erz abgeben.'],['Kuchen','Wachsen an hellen Tellern nach. Nur für die Prinzessin, {b} = ablegen. Stillstehen heilt langsam. Die Prinzessin verliert alle 14 s einen Kuchen.']],
  helpR:[['Klassen und Hüte','Hut in der Burg aufheben ({b}), auch gefallene Hüte. Arbeiter: repariert das Tor, sammelt Holz und Erz; schlägt er auf ein Hut-Gebäude (6 Holz, 3 Erz), wird die Klasse fürs ganze Team stärker.'],['Zauberhut','Lila Sockel in jeder Burg. Innerhalb von 3 s mit {y} Kraft wählen: Ninja, Pirat oder Riese. Jede Form hat einen Spezialangriff ({y}).'],['Kampf','{x} tippen = Angriff, halten = aufgeladener Angriff (Balken voll, dann loslassen). Verbesserte Hüte haben andere Angriffe, {y} wechselt zwischen normal und verbessert. Feuer + Eis = Dampf, Gefrorene zerspringen.']],
  credits:'Schrift: Baloo 2 (Ek Type, SIL Open Font License, Google Fonts)<br>3D: three.js (MIT-Lizenz)<br>Musik: „Playful Medieval War“ von vifotofreesounds (Pixabay, pixabay.com/music/folk-playful-medieval-war-486717)<br>Soundeffekte: im Spiel selbst erzeugt'};
@@ -460,13 +460,13 @@ function rumble(p,ms,st,wk){if(!p||!p.src||!cpS.vib)return;const nw=performance.
  if(p.src[0]!='p')return;const gp=pads().find(x=>'p'+x.index==p.src);
  if(gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect){try{const r=gp.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:ms,weakMagnitude:wk,strongMagnitude:st});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 const keys={};
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Space'||e.code.startsWith('Arrow'))e.preventDefault();
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Space'||e.code.startsWith('Arrow')||e.code=='Tab'||e.code=='Backspace')e.preventDefault();
  if(['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code))join('k1');
  if(e.code.startsWith('Arrow')||e.code=='Enter')join('k2');});
 addEventListener('keyup',e=>keys[e.code]=0);
 const tc={dx:0,dy:0,j:false,jid:null,a:false,d:false,did:null,r:false,rid:null,c:false,cid:null,sid:null,aid:null,b:false,bid:null,l:false,lid:null,e:false,eid:null,u:false,uid:null,ox:0,oy:0,cx:0,cy:0};
 // Touch-Knöpfe: [Feld, x (im 960er-Bereich, rechts verankert), y, Radius, Trefferradius (0 = Rest), Symbol, Schriftgröße, Symbol-Versatz y]
-const TB=[["j",745,250,36,42,"🦘",30,11],['b',620,440,36,42,'🛡️',30,11],['l',620,350,36,42,'🎯',30,11],['c',740,345,36,45,'🔁',30,11],['d',730,460,40,60,'⬇️',30,11],['a',850,420,56,0,'⚔️',44,15]],TK=.85;
+const TB=[["j",745,250,36,42,"🦘",30,11],['b',620,440,36,42,'🛡️',30,11],['l',620,350,36,42,'🎯',30,11],['c',740,345,36,45,'🔁',30,11],['m',860,205,30,36,'🗺️',24,9],['d',730,460,40,60,'⬇️',30,11],['a',850,420,56,0,'⚔️',44,15]],TK=.85;
 // Splitscreen: Knöpfe verkleinert (TK) in die Hälfte des Touch-Spielers; tsT() = dessen Team oder -1
 function tsT(){if(!cpSV)return -1;const p=players.find(o=>o.src=='t');return p?p.team:-1}
 function tpos(x,y){const T=tsT();return T<0?{x:DX+x,y:y,k:1}:{x:-DX+(T+1)*SW/2-(960-x)*TK,y:H-(H-y)*TK,k:TK}}
@@ -497,7 +497,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==tc.sid)return;const q=pt(
  let dx=q.x-tc.ox,dy=q.y-tc.oy;const d=Math.hypot(dx,dy),R=55*tjs().k;
  if(d>R){tc.ox+=dx/d*(d-R);tc.oy+=dy/d*(d-R);dx=q.x-tc.ox;dy=q.y-tc.oy}
  tc.cx=q.x;tc.cy=q.y;tc.dx=Math.abs(dx)<8&&Math.abs(dy)<8?0:dx/R;tc.dy=Math.abs(dx)<8&&Math.abs(dy)<8?0:dy/R});
-function tend(e){if(e.pointerId===tc.jid){tc.jid=null;tc.j=false}if(e.pointerId===tc.eid){tc.eid=null;tc.e=false}if(e.pointerId===tc.uid){tc.uid=null;tc.u=false}if(e.pointerId===tc.lid){tc.lid=null;tc.l=false}if(e.pointerId===tc.bid){tc.bid=null;tc.b=false}if(e.pointerId===tc.cid){tc.cid=null;tc.c=false}if(e.pointerId===tc.rid){tc.rid=null;tc.r=false}if(e.pointerId===tc.did){tc.did=null;tc.d=false}if(e.pointerId===tc.sid){tc.sid=null;tc.dx=tc.dy=0}if(e.pointerId===tc.aid){tc.aid=null;tc.a=false}}
+function tend(e){if(e.pointerId===tc.jid){tc.jid=null;tc.j=false}if(e.pointerId===tc.mid){tc.mid=null;tc.m=false}if(e.pointerId===tc.uid){tc.uid=null;tc.u=false}if(e.pointerId===tc.lid){tc.lid=null;tc.l=false}if(e.pointerId===tc.bid){tc.bid=null;tc.b=false}if(e.pointerId===tc.cid){tc.cid=null;tc.c=false}if(e.pointerId===tc.rid){tc.rid=null;tc.r=false}if(e.pointerId===tc.did){tc.did=null;tc.d=false}if(e.pointerId===tc.sid){tc.sid=null;tc.dx=tc.dy=0}if(e.pointerId===tc.aid){tc.aid=null;tc.a=false}}
 cv.addEventListener('pointerup',tend);cv.addEventListener('pointercancel',tend);
 let AC=null;
 // Ton: cpMG = Gesamt (Stumm), darunter cpMuG = Musik (cpS.mv), cpFxG = Soundeffekte (cpS.sv)
@@ -506,7 +506,7 @@ function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,ac));
 // Tastensymbole passend zum Controller (PS: ✕○□△ L1/R1/L2/R2, sonst Xbox)
 let cpPadT='xb',cpHelpOn=false,cpHelpK='';
-const CPB={ps:{a:'✕',b:'○',x:'□',y:'△',lb:'L1',rb:'R1',lt:'L2',rt:'R2',rs:'R3',start:'Options'},xb:{a:'A',b:'B',x:'X',y:'Y',lb:'LB',rb:'RB',lt:'LT',rt:'RT',rs:'RS',start:'Start'}};
+const CPB={ps:{a:'✕',b:'○',x:'□',y:'△',lb:'L1',rb:'R1',lt:'L2',rt:'R2',rs:'R3',start:'Options',back:'Touchpad'},xb:{a:'A',b:'B',x:'X',y:'Y',lb:'LB',rb:'RB',lt:'LT',rt:'RT',rs:'RS',start:'Start',back:'View'}};
 const CPK={a:['Leertaste','Enter','⚔️'],b:['E','Shift rechts','⬇️'],rb:['Shift links','/','💨'],y:['Q','.','🔁'],lt:['F',',','🛡️'],lb:['R',';','🎯'],start:['P','P','oben Mitte']};
 function cpPT(id){return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id||'')?'ps':'xb'}
 function cpBtn(k){return CPB[cpPadT][k]||k}
@@ -514,11 +514,11 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-12-01k';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-12-01l';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
- const RL=TX.helpRows,R=[[RL[0],['Stick / Steuerkreuz','WASD (P2: Pfeiltasten)','links wischen']],[RL[1],[B("x"),'Leertaste (P2: Enter)','⚔️']],[RL[2],[B('b'),'E (P2: Shift rechts)','⬇️']],[RL[9],[B("a"),"C (P2: Ä)","🦘"]],[RL[4],[B('y'),'Q (P2: .)','Knopf mit Klassen-Symbol']],[RL[5],[B('lt'),'F (P2: ,)','🛡️']],[RL[6],[B('lb'),'R (P2: ;)','🎯']],[RL[7],[B('lb')+' + rechter Stick','Z / X (P2: [ / ])','–']],[RL[8],[B('start'),'P','⏸️ oben rechts']]];
+ const RL=TX.helpRows,R=[[RL[0],['Stick / Steuerkreuz','WASD (P2: Pfeiltasten)','links wischen']],[RL[1],[B("x"),'Leertaste (P2: Enter)','⚔️']],[RL[2],[B('b'),'E (P2: Shift rechts)','⬇️']],[RL[9],[B("a"),"C (P2: Ä)","🦘"]],[RL[4],[B('y'),'Q (P2: .)','Knopf mit Klassen-Symbol']],[RL[5],[B('lt'),'F (P2: ,)','🛡️']],[RL[6],[B('lb'),'R (P2: ;)','🎯']],[RL[7],[B('lb')+' + rechter Stick','Z / X (P2: [ / ])','–']],[RL[10],[B('back'),'Tab (P2: Rücktaste)','🗺️']],[RL[8],[B('start'),'P','⏸️ oben rechts']]];
  const FT=tx('helpClose')+': '+(m=='p'?B('b')+' / '+B('a'):m=='k'?TX.helpEnter:TX.helpX)+(m=='t'?'':' · '+tx('helpScroll')+': '+(m=='p'?TX.helpStick:TX.helpArrows));
  const hd=['Controller ('+(cpPadT=='ps'?'PlayStation':'Xbox')+')',TX.helpKb,TX.helpTouch][c],cl='';
  const T=s=>s.replace(/\{(\w+)\}/g,(x,k)=>B(k));
@@ -596,19 +596,19 @@ function join(src){
 }
 function pads(){if(!cpFoc)return[];return (navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(Boolean)}
 function readInput(p){
- let dx=0,dy=0,a=false,d=false,ro=false,cl=false,bl=false,lk=false,sw=0,j=false,ok=null,s2=false,u=false;
+ let dx=0,dy=0,a=false,d=false,ro=false,cl=false,bl=false,lk=false,sw=0,j=false,ok=null,s2=false,u=false,mp=false;
  if(!p.src){return botInput(p)}
- if(p.src=='t'){dx=tc.dx;dy=tc.dy;a=tc.a;d=tc.d;ro=tc.r;cl=tc.c;bl=tc.b;lk=tc.l;j=tc.j;s2=tc.e;u=tc.u}
- else if(p.src=='k1'){dx=(keys.KeyD?1:0)-(keys.KeyA?1:0);dy=(keys.KeyS?1:0)-(keys.KeyW?1:0);a=!!keys.Space;d=!!keys.KeyE;ro=!!keys.ShiftLeft;cl=!!keys.KeyQ;bl=!!keys.KeyF;lk=!!keys.KeyR;j=!!keys.KeyC;s2=!!keys.KeyG;u=!!keys.KeyT;sw=(keys.KeyX?1:0)-(keys.KeyZ?1:0)}
- else if(p.src=='k2'){dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);a=!!keys.Enter;d=!!keys.ShiftRight;ro=!!keys.Slash;cl=!!keys.Period;bl=!!keys.Comma;lk=!!keys.Semicolon;j=!!keys.Quote;s2=!!keys.KeyL;u=!!keys.KeyK;sw=(keys.BracketRight?1:0)-(keys.BracketLeft?1:0)}
+ if(p.src=='t'){dx=tc.dx;dy=tc.dy;a=tc.a;d=tc.d;ro=tc.r;cl=tc.c;bl=tc.b;lk=tc.l;j=tc.j;s2=tc.e;u=tc.u;mp=tc.m}
+ else if(p.src=='k1'){dx=(keys.KeyD?1:0)-(keys.KeyA?1:0);dy=(keys.KeyS?1:0)-(keys.KeyW?1:0);a=!!keys.Space;d=!!keys.KeyE;ro=!!keys.ShiftLeft;cl=!!keys.KeyQ;bl=!!keys.KeyF;lk=!!keys.KeyR;j=!!keys.KeyC;s2=!!keys.KeyG;u=!!keys.KeyT;mp=!!keys.Tab;sw=(keys.KeyX?1:0)-(keys.KeyZ?1:0)}
+ else if(p.src=='k2'){dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);a=!!keys.Enter;d=!!keys.ShiftRight;ro=!!keys.Slash;cl=!!keys.Period;bl=!!keys.Comma;lk=!!keys.Semicolon;j=!!keys.Quote;s2=!!keys.KeyL;u=!!keys.KeyK;mp=!!keys.Backspace;sw=(keys.BracketRight?1:0)-(keys.BracketLeft?1:0)}
  else{const gp=pads().find(x=>'p'+x.index==p.src);
   if(gp){dx=gp.axes[0]||0;dy=gp.axes[1]||0;
    if(Math.hypot(dx,dy)<.25)dx=dy=0;
    const b=n=>gp.buttons[n]&&gp.buttons[n].pressed;
    lk=b(4);if(!lk){if(b(14))dx=-1;if(b(15))dx=1}if(b(12))dy=-1;if(b(13))dy=1;
    const rx=gp.axes[2]||0;sw=(rx>.6||(lk&&b(15)))?1:((rx<-.6||(lk&&b(14)))?-1:0);
-   a=b(2);j=b(0);ok=b(0);d=b(1);ro=b(5);s2=b(5);u=b(7);cl=b(3);bl=b(6)}}
- return{dx,dy,a,d,ro,cl,bl,lk,sw,j,s2,u,ok:ok===null?a:ok}
+   a=b(2);j=b(0);ok=b(0);d=b(1);ro=b(5);s2=b(5);u=b(7);cl=b(3);bl=b(6);mp=b(8)||b(17)}}
+ return{dx,dy,a,d,ro,cl,bl,lk,sw,j,s2,u,mp,ok:ok===null?a:ok}
 }
 function botInput(p){
  const T=p.team,mine=prin[T],theirs=prin[1-T],home=HOME[T],thr=THR[T],dun=PH[1-T];
@@ -742,6 +742,7 @@ function step(dt){cpBdt=dt;
   // Block (L2) für alle Klassen; neu gedrückt kostet er etwas Ausdauer (kein Parade-Dauerfeuer)
   p.rp=!!inp.ro;p.dash-=dt;if(p.sbi>0){p.sbi-=dt;if(p.sbi<=0)p.sb=0}else p.sb=Math.max(0,(p.sb||0)-dt*.6);p.dcd-=dt;p.blk=!!inp.bl&&p.cls==0&&!p.up&&!p.carry&&!p.it&&p.dash<=0&&!(p.lng>0)&&p.stun<=0&&!(p.wu>0)&&!(p.gst>0);if(p.blk){inp.a=false;p.ld=0}
   p.cp=!!inp.cl;
+  if(inp.mp&&!p.mpq&&p.src){const v=cpSV?p.team:-1;cpMapV[v+1]=cpMapV[v+1]?0:1;sfx('pick')}p.mpq=!!inp.mp; // Karte ein/aus
   {const zw=inp.cl&&!p.cq&&p.zh&&!p.bc&&!p.tf&&(p.zw>0||p.zc>=1);if(zw){if(p.zw>0){p.zs=ZF[(ZF.indexOf(p.zs)+1)%3];fx(p.x,p.y,40,8,3,120,90)}else{p.zw=ZW;p.zs=ZF[0];p.zc=0}sfx('lift');rumble(p,50,.2,.3)}const e=inp.cl&&!p.cq&&!zw;p.e1=false;if(e){if(cpUp(p)&&!p.carry&&!(p.wu>0)&&!(p.lng>0)&&!p.tf){p.up=p.up?0:1;p.ld=0;p.bld=0;p.combo=0;p.cx=true;sfx('lift');pulses.push({x:p.x,y:p.y,life:.4,max:.4,r:55,col:p.up?0xffd23f:0xdfe8f2});fx(p.x,p.y,40,10,p.up?0:3,120,100);rumble(p,60,.3,.4)}else p.e1=true}}p.bq=!!inp.bl;p.cq=!!inp.cl;
   const m=Math.hypot(inp.dx,inp.dy);
   let sp=CLS[p.cls].sp*SPF*(p.spd>0?1.45:1);if(p.wu>0)sp*=.5;if(p.ld>.25)sp*=.6;if(p.blk)sp*=.55;if(p.slw>0)sp*=.6;if(p.rg>0)sp*=1.25;if(p.ws>0)sp*=1.1;
@@ -1292,13 +1293,16 @@ function cpMMBuild(){const c=document.createElement("canvas"),w=300,h=150;c.widt
   k.beginPath();if(o.s==0)k.rect(a[0],a[2],a[1]-a[0],a[3]-a[2]);else if(o.s==1)k.arc(a[0],a[1],a[2],0,7);else a.forEach((q,i)=>i?k.lineTo(q[0],q[1]):k.moveTo(q[0],q[1]));k.fill()}
  k.fillStyle="#3f8a3a";for(const o of [...FOR,...OBS]){k.beginPath();k.arc(o.x/SCL,o.y/SCL,o.r/SCL+6,0,7);k.fill()}
  cpMMC=c}
+// Karte (v2026-12-01l): nur auf Tastendruck (Select/View bzw. Share/Touchpad, Tab, P2 Rücktaste, Touch 🗺️), groß in der Mitte der Ansicht; cpMapV[v+1] = offen für Ansicht v (-1 Vollbild, 0/1 Splitscreen-Hälfte)
+let cpMapV=[0,0,0];
 function cpMiniMap(){if(menu||over>=0||!players.some(p=>p.src))return;if(!cpMMC)cpMMBuild();
- const w=150,h=75,x=W/2-w/2,y=cpSV?98:H-h-10,s=w/WW,dot=(px,py,r,f,st,lw)=>{g.beginPath();g.arc(x+px*s,y+py*s,r,0,7);g.fillStyle=f;g.fill();if(st){g.lineWidth=lw||1.5;g.strokeStyle=st;g.stroke()}};
- g.save();g.globalAlpha=.9;hrr(x-4,y-4,w+8,h+8,8);g.fillStyle="#2a1610";g.fill();g.drawImage(cpMMC,x,y,w,h);g.globalAlpha=1;
- for(const T of OP)dot(T.x,T.y,4,T.owner<0?"#ccc":COL[T.owner],"#2a1610");
- for(const t of [0,1])dot(prin[t].x,prin[t].y,4.5,"#ff9fc2",COL[t],2);
- for(const p of players)if(p.dead<=0)dot(p.x,p.y,p.src?3.6:2.4,COL[p.team],p.src?"#fff":null);
- g.restore()}
+ for(const v of cpSV?[0,1]:[-1]){if(!cpMapV[v+1])continue;const vt=v<0?(players.find(q=>q.src)||{}).team:v;
+ const w=v<0?440:300,h=w/2,x=(v<0?W/2:v?W*3/4+DX/2:W/4-DX/2)-w/2,y=H/2-h/2+(v<0?10:30),s=w/WW,dot=(px,py,r,f,st,lw)=>{g.beginPath();g.arc(x+px*s,y+py*s,r,0,7);g.fillStyle=f;g.fill();if(st){g.lineWidth=lw||1.5;g.strokeStyle=st;g.stroke()}};
+ g.save();g.globalAlpha=.92;hrr(x-6,y-6,w+12,h+12,10);g.fillStyle="#2a1610";g.fill();g.drawImage(cpMMC,x,y,w,h);g.globalAlpha=1;
+ for(const T of OP)dot(T.x,T.y,6,T.owner<0?"#ccc":COL[T.owner],"#2a1610");
+ for(const t of [0,1])dot(prin[t].x,prin[t].y,6.5,"#ff9fc2",COL[t],2.5);
+ for(const p of players)if(p.dead<=0&&!(p.inv>0&&p.team!=vt))dot(p.x,p.y,p.src?5:3.4,COL[p.team],p.src?"#fff":"#2a1610",p.src?2:1);
+ g.restore()}}
 // Spieler-Anzeige wie Fat Princess (v2026-12-01k): Herzen statt HP-Balken (HPH HP je Herz, angebrochen = teilweise gefüllt), Lade-Leiste für das Spezial (Pirat/Ninja/Riese) ohne Symbol/Text,
 // links Spielernummer (Teamfarbe) + Punkte. Hauptspieler: t<0 Vollbild oben mittig, Splitscreen in der äußeren Ecke der Hälfte t. Weitere Menschen derselben Ansicht: eigene Leisten (hStrip, Plätze aus der Anzahl berechnet, cpStrips)
 const HPH=20;let cpHTl=false; // cpHTl: Hut-Tipp unten war im letzten Bild sichtbar → untere Leisten höher
@@ -1310,14 +1314,14 @@ function hMana(x,y,w,h,f){const ok=f>=1;hrr(x,y,w,h,h/2);g.fillStyle='#2a1a30';g
 // Bereich mit Herzen + (falls Spezial) Lade-Leiste darüber
 function hLife(p,x,y,w,h,s){const K=KIT[p.cls]||KIT[5];if(K.s){hMana(x+6,y+5,w-12,6,1-(p.c1||0)/(K.s.cd||1));hHearts(x,y+h/2+5,w,p,s*.9)}else hHearts(x,y+h/2,w,p,s)}
 function hBadge(p,cx,cy,r){g.fillStyle=COL[p.team];g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.lineWidth=3;g.strokeStyle='#2a1610';g.stroke();txtO(pnum(p),cx,cy+r*.5,r*1.3,'#fff')}
-function hStripW(p){return 64+Math.ceil(CLS[p.cls].hp/HPH)*16}
+function hStripW(p){return 190} // immer gleich breit (Herzen rücken bei vielen enger)
 function hStrip(p,x,y){const w=hStripW(p);hPill(x,y,w,34);hBadge(p,x+17,y+17,11);txtO(ptsOf(p),x+32,y+24,15,'#ffe9cf','left');hLife(p,x+52,y,w-58,34,6)}
 // Leisten verteilen: Bereiche R (je {a,b}), Start-y y0, dir +1 = nach unten umbrechen, -1 = nach oben; Spieler i kommt in Bereich i % R.length
 function cpStrips(L,R,y0,dir){R.forEach((r,k)=>{const M=L.filter((p,i)=>i%R.length==k);let row=[],rw=0,y=y0;const out=()=>{let x=(r.a+r.b)/2-(rw-6)/2;for(const p of row){hStrip(p,x,y);x+=hStripW(p)+6}row=[];rw=0;y+=dir*38};
  for(const p of M){const w=hStripW(p)+6;if(row.length&&rw+w>r.b-r.a)out();row.push(p);rw+=w}if(row.length)out()})}
 function hOthers(lp,t){const L=players.filter(p=>p.src&&p!==lp&&(t<0||p.team==t));if(!L.length)return;const tch=L.concat(lp).some(p=>p.src=='t');
- if(t<0){if(tch)cpStrips(L,[{a:W/2-330,b:W/2+330}],56,1);else cpStrips(L,[{a:-DX+8,b:W/2-84},{a:W/2+84,b:W+DX-8}],cpHTl?H-76:H-42,-1)}
- else{const a=t?W/2+8:-DX+8,b=t?W+DX-8:W/2-8;if(tch)cpStrips(L,[t?{a:W/2+86,b}:{a,b:W/2-86}],100,1);else cpStrips(L,[{a,b}],cpHTl?H-76:H-42,-1)}}
+ if(t<0){if(tch)cpStrips(L,[{a:W/2-330,b:W/2+330}],56,1);else cpStrips(L,[{a:-DX+8,b:W+DX-8}],cpHTl?H-76:H-42,-1)}
+ else{const a=t?W/2+8:-DX+8,b=t?W+DX-8:W/2-8;if(tch)cpStrips(L,[{a,b}],100,1);else cpStrips(L,[{a,b}],cpHTl?H-76:H-42,-1)}}
 function hPanel(lp,t){const sv=t>=0,w=sv?150:220,sw=84,rw=114,e0=t==1?W+DX-14:14-DX;let x,lx,rx,y2=0;
  if(!sv){lx=W/2-(w+sw+rw+16)/2;x=lx+sw+8;rx=x+w+8}else{x=t?e0-w:e0;if(t){rx=e0-rw;lx=rx-8-sw}else{lx=e0;rx=lx+sw+8}y2=42}
  {hPill(x,10,w,38);hLife(lp,x+6,10,w-12,38,sv?5.5:7);
@@ -1333,7 +1337,7 @@ function draw(){
  {const s=cpSplitOn();if(s!==cpSV){cpSV=s;cpNeedR=true}}
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,SW,H);g.setTransform(1,0,0,1,DX,0);if(!paused||cpNeedR){cpNeedR=false;render3D()}
  if(cpSV){for(const t of [0,1]){cpView(t);g.save();g.beginPath();g.rect(VX0,0,VW,H);g.clip();wLab(t);g.restore()}cpView(-1);g.fillStyle='#2a1610';g.fillRect(W/2-2,0,4,H)}else{cpView(-1);wLab(-1)}
- hud();const cpHT=!menu&&!paused&&cdown<=0&&players.some(p=>p.src&&p.cls==5)&&cpTip("hat",8);cpHTl=!!cpHT;if(!cpHT||cpSV)cpMiniMap(); // Hut-Tipp (nur beim ersten Mal) hat Vorrang vor der Minikarte unten
+ hud();const cpHT=!menu&&!paused&&cdown<=0&&players.some(p=>p.src&&p.cls==5)&&cpTip("hat",8);cpHTl=!!cpHT;cpMiniMap(); // Karte nur auf Tastendruck (cpMapV)
  if(!menu&&over<0)KF.forEach((e,i)=>{g.globalAlpha=Math.min(1,e.t);cpHint(e.s,W/2,(cpSV?186:96)+i*16,14,'#3a2340','center',e.src);g.globalAlpha=1});
  if(cpHT)txt(tx("hutTipp"),W/2,H-18,17,'#3a2340');
  if(menu){g.fillStyle='#000a';g.fillRect(-DX,0,SW,H);
@@ -1395,7 +1399,7 @@ function wLab(t){const hum=p=>p.src&&(t<0||p.team==t);cpDNdraw();
  for(const pr of prin){const q=sp(pr.x,pr.y,95+pr.f*4);txtW((pr.f>=5?'zu fett!':'Kuchen '+pr.f+'/5')+(pr.by&&pr.f>=3?' · Helfer '+(pr.hn||0):''),q.x,q.y,17,'#3a2340');if(pr.cryT>0)txtW(tx('hilfe'),q.x,q.y-20,18,'#e8455a');{const T=pr.f>=5?null:(pr.f>=4?'Ich platze fast!':'Mehr Kuchen!');if(T&&!pr.by&&!menu&&((performance.now()/1000+pr.t*3.5)%8)<2.2){const w=T.length*7.4+18,bx=q.x-w/2,by=q.y-50;hrr(bx,by,w,24,12);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle='#2a1610';g.stroke();g.beginPath();g.moveTo(q.x-5,by+23);g.lineTo(q.x,by+31);g.lineTo(q.x+5,by+23);g.fillStyle='#fff';g.fill();txtW(T,q.x,by+18,15,'#3a2340')}}}
  for(const p of players){if(p.dead>0){const h=sp(HOME[p.team].x,HOME[p.team].y,60);txtW((p.src?'P'+pnum(p):'Bot')+' ↻ '+Math.ceil(p.dead),h.x,h.y+(p.i>>1)*16,16,'#fff');continue}if(p.inv>0){if((t<0||t==p.team)&&players.some(v=>v.src&&v.team==p.team)){const w=sp(p.x,p.y,8);g.globalAlpha=.55;g.strokeStyle='#2a1610';g.lineWidth=3;g.setLineDash([5,4]);g.beginPath();g.ellipse(w.x,w.y,17,9,0,0,7);g.stroke();g.setLineDash([]);txtW(tx('ninjaUnsicht'),w.x,w.y-22,13,'#3a2340');g.globalAlpha=1}continue}const q=sp(p.x,p.y,(p.cake?112:96)+(p.jz||0));
   txtW((p.src?'P'+pnum(p):'Bot')+' '+cn(p)+(p.pz>0?' ☠':'')+(p.brn>0?' 🔥':'')+(p.frz>0?' ❄️':'')+(p.mrk>0?' ✖':'')+(p.tml>0?' 💫':'')+(p.slw>0?' 🐌':'')+(p.rg>0?' 😡':'')+(p.shd>0?' 🛡️':'')+(p.spd>0?' 👟':'')+(p.it?(p.it.k?' ⛏️':' 🪵'):''),q.x,q.y-12,16,'#3a2340');
-  {const f=Math.max(0,p.hp)/CLS[p.cls].hp;g.fillStyle='#000a';g.fillRect(q.x-21,q.y-3,42,7);g.fillStyle=p.team?'#5aa8ff':'#ff5a6a';g.fillRect(q.x-20,q.y-2,40*f,5);if(p.wu>0&&p.wm>=.1)txtW('!',q.x+30,q.y+4,22,'#ffd23f')} // Lebensbalken; "!" = holt zu einer Fähigkeit aus
+  if(p.wu>0&&p.wm>=.1)txtW('!',q.x+30,q.y+4,22,'#ffd23f') // "!" = holt zum Angriff aus (Lebensbalken über dem Kopf entfernt v2026-12-01l, Herzen im HUD)
   if(p.bc){g.fillStyle='#fff';g.fillRect(q.x-16,q.y+13,32*Math.max(0,p.zt/15),3)}else if(p.zw>0&&p.src){g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,5);g.fillStyle='#fff';g.fillRect(q.x-16,q.y+6,32*p.zw/ZW,3);cpHint(CLS[p.zs].n+' {y}',q.x,q.y-28,13,'#6a3fa0','center',p.src)}else if(p.zh&&p.src){g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,5);g.fillStyle=p.zc>=1?'#ffd23f':'#b06be0';g.fillRect(q.x-16,q.y+6,32*p.zc,3);if(p.zc>=1)cpHint('✦ {y}',q.x,q.y-28,12,'#6a3fa0','center',p.src)}
   if(p.tf){const f=Math.max(0,Math.min(1,1-p.tf.t));g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,7);g.fillStyle='#ffd23f';g.fillRect(q.x-16,q.y+6,32*f,5);if(p.src)cpHint(tx('ablegen'),q.x,q.y-28,12,'#3a2340','center',p.src)}
    if(p.ld>.2){const f=Math.min(1,(p.ld-.2)/(CHT-.2));g.fillStyle='#0008';g.fillRect(q.x-17,q.y+5,34,7);g.fillStyle=f>=1?'#ffd23f':'#fff';g.fillRect(q.x-16,q.y+6,32*f,5)}}
