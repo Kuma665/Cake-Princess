@@ -131,7 +131,8 @@ function hatNear(p){return (!!p.src&&(HATS.some(h=>Math.hypot(h.x-p.x,h.y-p.y)<=
 // Holz/Erz: freies Teil in Reichweite (Aufheben mit {b}); Abgabestelle in Reichweite (eigene Hut-Gebäude, eroberte Posten)
 function cpLootN(p){return loot.find(l=>!l.by&&l.z<14&&!(l.t>0)&&Math.hypot(l.x-p.x,l.y-p.y)<32)}
 function cpDepN(p){return OP.find(o=>o.owner==p.team&&Math.hypot(o.x-p.x,o.y-p.y)<o.r+24)||BLD.find(b=>b.t==p.team&&Math.hypot(b.x-p.x,b.y-p.y)<b.r+24)}
-const ZW=3,ZF=[7,6,8];function zauber(p,k){p.zw=0;p.zh=0;p.zc=0;p.bc=null;if(p.it&&k==8){const l=p.it;l.by=null;l.x=p.x;l.y=p.y;l.z=0;l.vz=0;p.it=null}p.cls=k;p.hp=CLS[k].hp;p.mp=1;p.cake=false;
+const ZW=3,ZF=[7,6,8];function cpHpK(p,k){return CLS[k].hp*Math.min(1,Math.max(0,p.hp)/(CLS[p.cls]||CLS[5]).hp)}// HP beim Klassenwechsel: Anteil bleibt (nicht voll auffuellen)
+function zauber(p,k){p.zw=0;p.zh=0;p.zc=0;p.bc=null;if(p.it&&k==8){const l=p.it;l.by=null;l.x=p.x;l.y=p.y;l.z=0;l.vz=0;p.it=null}p.hp=cpHpK(p,k);p.cls=k;p.mp=1;p.cake=false;
  p.up=0;p.upk=0;p.fin=false;p.ch=0;p.cx=true;sfx('lift');pulses.push({x:p.x,y:p.y,life:.4,max:.4,r:60,col:0xb06be0});fx(p.x,p.y,40,12,3,140,100,300,.45,1.6);rumble(p,90,.3,.5)}
 function zauberEnd(p){const b=p.bc;p.bc=null;p.zt=0;p.zh=0;p.zc=0;p.cls=b.cls;p.up=b.up;p.upk=b.upk;p.hp=Math.min(CLS[b.cls].hp,b.hp);p.inv=0;p.mp=0;p.fin=false;p.ch=0;sfx('lift');pulses.push({x:p.x,y:p.y,life:.5,max:.5,r:70,col:0xdfe8f2});fx(p.x,p.y,40,14,3,140,100,300,.5,1.8)}
 function gStomp(p){const T=p.team,sx=p.fy*p.gsd,sy=-p.fx*p.gsd,cx=p.x+sx*34+p.fx*26,cy=p.y+sy*34+p.fy*26;p.gsl=.16;p.gss=p.gsd;
@@ -497,7 +498,7 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-12-01b';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-12-01c';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
@@ -716,7 +717,7 @@ function step(dt){cpBdt=dt;
   if(p.eatg>0){p.eatg-=dt;inp.dx=inp.dy=0;inp.a=false}if(p.gst>0){p.gst-=dt;inp.dx=inp.dy=0;inp.a=false;p.prev=false;if(p.gst<=0&&p.cls==8)gStomp(p)}if(p.gsl>0)p.gsl-=dt;
   if(p.tf){const tf=p.tf,dn=!!inp.d;inp.dx=inp.dy=0;inp.a=false;inp.d=false;inp.ro=false;tf.t-=dt;if(!dn)tf.rl=1;else if(tf.rl){tf.dr=1;p.ln=.8}
    if(p.stun>0||p.hp<tf.hp||tf.dr){hatDrops.push({x:p.x,y:p.y,cls:tf.cls,up:tf.up,team:tf.team,t:.8,life:14,rot:0});p.tf=null;sfx(tf.dr?"lift":"hit")}
-   else if(tf.t<=0){p.cls=tf.cls;p.upk=tf.up;p.up=tf.up;p.hp=CLS[tf.cls].hp;p.tf=null;sfx('pick');shake=Math.max(shake,4);pulses.push({x:p.x,y:p.y,life:.5,max:.5,r:80,col:tf.up?0xffd23f:0xffffff});fx(p.x,p.y,50,18,3,170,120,300,.55,2);rumble(p,100,.4,.6)}}
+   else if(tf.t<=0){p.hp=cpHpK(p,tf.cls);p.cls=tf.cls;p.upk=tf.up;p.up=tf.up;p.tf=null;sfx('pick');shake=Math.max(shake,4);pulses.push({x:p.x,y:p.y,life:.5,max:.5,r:80,col:tf.up?0xffd23f:0xffffff});fx(p.x,p.y,50,18,3,170,120,300,.55,2);rumble(p,100,.4,.6)}}
   // Ausweichrolle entfernt (v2026-11-28g, Nutzerwunsch: zu viel Ausweichen). Betaeubungs-Budget p.sb gegen Dauer-Laehmung (siehe hurt)
   // Block (L2) für alle Klassen; neu gedrückt kostet er etwas Ausdauer (kein Parade-Dauerfeuer)
   p.rp=!!inp.ro;p.dash-=dt;if(p.sbi>0){p.sbi-=dt;if(p.sbi<=0)p.sb=0}else p.sb=Math.max(0,(p.sb||0)-dt*.6);p.dcd-=dt;{const b=!!inp.bl&&!p.carry&&!p.it&&p.dash<=0&&!(p.lng>0)&&p.stun<=0&&!(p.wu>0)&&!(p.ws>0)&&!(p.gst>0)&&(p.en==null?ENM:p.en)>0;if(b&&!p.blk){p.blT=0;p.en=Math.max(0,(p.en==null?ENM:p.en)-8);p.enT=.6}else if(b)p.blT+=dt;p.blk=b}if(p.blk)inp.a=false;
@@ -755,13 +756,13 @@ function step(dt){cpBdt=dt;
   // cakes
   if(!p.cake&&!p.carry&&!p.it&&(p.cn||0)<=0&&(!p.src||dpr))for(let k=cakes.length-1;k>=0;k--)if(Math.hypot(cakes[k].x-p.x,cakes[k].y-p.y)<22){cakes.splice(k,1);p.cake=true;p.pk=.5;if(p.src)p.cpw=1;sfx('pick');break}
   const ep=prin[p.team],op=prin[1-p.team];
-  let hpk=!!p.src&&dpr&&!p.cake&&!p.it&&(p.ln||0)<=0&&p.nl<=0&&!p.bc;for(const h of HATS){if(h.cd>0||p.carry||(p.src&&!hpk)||(!p.src&&(p.cls!=5||h.t!=p.team||(h.k!=p.want&&HATS.some(o=>o.t==p.team&&o.k==p.want))))||(p.cls==h.k&&(p.up||0)==UPG[h.t][h.k])||Math.hypot(h.x-p.x,h.y-p.y)>(p.src?32:24))continue;p.cls=h.k;p.upk=UPG[h.t][h.k];p.up=p.upk;p.hp=CLS[h.k].hp;p.cake=false;h.cd=1.2;sfx('lift');hpk=false;break}
+  let hpk=!!p.src&&dpr&&!p.cake&&!p.it&&(p.ln||0)<=0&&p.nl<=0&&!p.bc;for(const h of HATS){if(h.cd>0||p.carry||(p.src&&!hpk)||(!p.src&&(p.cls!=5||h.t!=p.team||(h.k!=p.want&&HATS.some(o=>o.t==p.team&&o.k==p.want))))||(p.cls==h.k&&(p.up||0)==UPG[h.t][h.k])||Math.hypot(h.x-p.x,h.y-p.y)>(p.src?32:24))continue;p.hp=cpHpK(p,h.k);p.cls=h.k;p.upk=UPG[h.t][h.k];p.up=p.upk;p.cake=false;h.cd=1.2;sfx('lift');hpk=false;break}
   for(const h of MH){if(!hpk||h.cd>0||p.carry||p.tf||p.zh||Math.hypot(h.x-p.x,h.y-p.y)>32)continue;p.zh=1;p.zc=0;p.zw=ZW;p.zs=ZF[0];h.cd=20;hpk=false;if(cpTipOnce('zh'))KF.push({t:2,s:tx('zauberhutKF'),src:p.src});sfx('lift');pulses.push({x:p.x,y:p.y,life:.5,max:.5,r:70,col:0xb06be0});fx(p.x,p.y,40,14,3,140,100,300,.5,1.8);break}
   for(let k=hatDrops.length-1;k>=0;k--){const d=hatDrops[k];if(d.cls>4||d.t<.7||p.carry||p.it||p.cake||p.tf||p.bc||(p.src&&!hpk)||Math.hypot(d.x-p.x,d.y-p.y)>40)continue;
    if(d.cls==p.cls&&d.up==(p.up||0))continue;
    if(!((!p.src&&p.cls==5)||(dpr&&(p.cn||0)<=0&&(p.ln||0)<=0&&p.nl<=0)))continue;
    hatDrops.splice(k,1);sfx('lift');pulses.push({x:p.x,y:p.y,life:.4,max:.4,r:55,col:d.up?0xffd23f:0xdfe8f2});fx(p.x,p.y,40,10,3,120,100);
-   if(p.src)p.tf={cls:d.cls,up:d.up,team:d.team,t:1,hp:p.hp};else{p.cls=d.cls;p.upk=d.up;p.up=d.up;p.hp=CLS[d.cls].hp}break}
+   if(p.src)p.tf={cls:d.cls,up:d.up,team:d.team,t:1,hp:p.hp};else{p.hp=cpHpK(p,d.cls);p.cls=d.cls;p.upk=d.up;p.up=d.up}break}
   for(let k=traps.length-1;k>=0;k--){const q=traps[k];if(q.t!=p.team&&Math.hypot(q.x-p.x,q.y-p.y)<24){traps.splice(k,1);p.stun=2;p.mrk=Math.max(p.mrk||0,4);hurt(p,q.dm||10,0,0,0,0,q.o,3);sfx('hit');if(p.carry){const c=p.carry;c.by=null;c.x=p.x;c.y=p.y;p.carry=null;p.nl=1.2}}}
   if(!p.it&&!p.cake&&!p.carry&&p.cls!=8&&(p.ln||0)<=0&&(p.src?hpk:p.cls==4))for(const l of loot)if(!l.by&&l.z<14&&!(l.t>0)&&Math.hypot(l.x-p.x,l.y-p.y)<32){l.by=p;p.it=l;p.pk=.4;sfx('pick');break}
   if(p.it&&(!p.src||dpr)&&cpDepN(p)){const l=p.it;RES[p.team][l.k?'e':'w']++;loot.splice(loot.indexOf(l),1);p.it=null;sfx('pick');fx(p.x,p.y,60,12,l.k?3:1,150,170,500,.6,1.3)}
