@@ -536,7 +536,7 @@ function cpKey(src,k){if(!src||src[0]=='p')return cpBtn(k);const i=src=='k1'?0:s
 function cpMode(){return players.some(p=>p.src&&p.src[0]=='p')?'p':players.some(p=>p.src=='t')?'t':players.some(p=>p.src&&p.src[0]=='k')?'k':(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)?'t':'k'}
 function cpML(k){return cpKey({p:'p',t:'t',k:'k1'}[cpMode()],k)}
 addEventListener('gamepadconnected',e=>{cpPadT=cpPT(e.gamepad.id)});
-const cpHelpEl=document.getElementById('help'),CPVER='v2026-12-01t';
+const cpHelpEl=document.getElementById('help'),CPVER='v2026-12-01u';
 function cpBtnH(k){const s=CPB[cpPadT][k]||k;if(cpPadT=='ps'&&'abxy'.includes(k)&&k.length==1){const P={a:['#7aa7ff','<path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/>'],b:['#ff7a7a','<circle cx="5" cy="5" r="3"/>'],x:['#ff9fd6','<rect x="2.2" y="2.2" width="5.6" height="5.6"/>'],y:['#6fe3a8','<path d="M5 1.8L8.2 7.6H1.8z"/>']}[k];return '<span class="psg ps"><svg viewBox="0 0 10 10" fill="none" stroke="'+P[0]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">'+P[1]+'</svg></span>'}return '<span class="psg '+cpPadT+' '+(s.length>1?'w ':'')+'k-'+k+'">'+s+'</span>'}
 let cpCred=false;function cpHelpShow(on){cpCred=false;cpHelpOn=on;if(!on){cpHelpEl.style.display='none';return}
  const m=cpMode(),c=m=='p'?0:m=='k'?1:2,B=cpBtnH;cpHelpK=cpPadT+m;
@@ -1252,7 +1252,7 @@ function render3D(){dropHats();
  for(const l of loot)if(!lom.has(l))lom.set(l,mkLoot(l.k));
  for(const [l,m] of lom){if(!loot.includes(l)){sc.remove(m);lom.delete(l)}else if(l.by){const b=l.by;m.position.set(wx(l.x+b.fx*19),dep(b.x,b.y)+23+Math.sin(performance.now()/160)*1,wz(l.y+b.fy*19));m.rotation.y=Math.atan2(b.fx,b.fy);m.scale.setScalar(l.k?.75:.8)}else{m.position.set(wx(l.x),dep(l.x,l.y)+(l.k?9:7)+l.z,wz(l.y));m.rotation.y=l.ang;m.scale.setScalar(1)}}
  for(const [c,m] of cm){if(!cakes.includes(c)){sc.remove(m);cm.delete(c)}else m.position.set(wx(c.x),dep(c.x,c.y),wz(c.y))}
- players.forEach((p,i)=>{let c0=null,u0=0;if(p.zw>0){c0=p.cls;u0=p.up;p.cls=p.zs;p.up=0}const m=pm[i];const ko=p.dead>0&&p.dt0<.55;m.visible=(p.dead<=0||ko)&&!(p.inv>0&&!cpOwnV(p))&&!(GT<(p.ivT||0)&&Math.floor(GT/70)%2);{const gs=p.cls==8?1.3:1;m.scale.set(1.35*gs,(p.dash>0?.55:p.eatg>0?.8:1)*1.35*gs,1.35*gs)}{const u=m.userData;if(!u.hfm){u.hfm=[];const mc=new Map();m.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial){let c=mc.get(o.material);if(!c){c=o.material.clone();mc.set(o.material,c);u.hfm.push(c)}o.material=c}});for(const k in u){const v=u[k];if(v&&v.isMaterial&&mc.has(v))u[k]=mc.get(v)}
+ players.forEach((p,i)=>{let c0=null,u0=0;if(p.zw>0){c0=p.cls;u0=p.up;p.cls=p.zs;p.up=0}const m=pm[i];const ko=p.dead>0&&p.dt0<.55;m.visible=(p.dead<=0||ko)&&!(p.inv>0&&!cpOwnV(p))&&!(GT<(p.ivT||0)&&Math.floor(GT/70)%2);{const gs=p.cls==8?1.1:1;m.scale.set(1.35*gs,(p.dash>0?.55:p.eatg>0?.8:1)*1.35*gs,1.35*gs)}{const u=m.userData;if(!u.hfm){u.hfm=[];const mc=new Map();m.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial){let c=mc.get(o.material);if(!c){c=o.material.clone();mc.set(o.material,c);u.hfm.push(c)}o.material=c}});for(const k in u){const v=u[k];if(v&&v.isMaterial&&mc.has(v))u[k]=mc.get(v)}
   // Silhouette hinter Hindernissen: nur sichtbar, wo etwas davor steht (GreaterDepth)
   m.traverse(o=>{if(o.isMesh)o.renderOrder=2}); // Figuren nach den Silhouetten zeichnen (renderOrder 1), sonst verdecken sich Figuren gegenseitig
   const xm=u.xrm=new THREE.MeshBasicMaterial({color:hx(p.team),depthWrite:false,depthFunc:THREE.GreaterDepth});
